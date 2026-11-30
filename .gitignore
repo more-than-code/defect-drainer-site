@@ -2,3 +2,9 @@ node_modules/
 build/
 .svelte-kit/
 .test-out/
+/CLAUDE.local.md
+/.claude/settings.local.json
+
+# >>> skill-forge generated >>>
+/.agents/skills/*
+# <<< skill-forge generated <<<

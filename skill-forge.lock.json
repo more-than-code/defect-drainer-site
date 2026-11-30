@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "registry": {
+    "name": "skill-forge",
+    "version": "1.4.0",
+    "commit": "78fd9b63ee1c55eb0cdb5ee70eb8e2459326afd6",
+    "lockIntegrity": "sha256-vecCcuzeIeDHBTGAD4+4upZv2VsTtPUp8C8OlSaAKFM="
+  },
+  "skills": {
+    "landing-page": {
+      "version": "0.2.0",
+      "integrity": "sha256-A63QSRMUZDqPHOKLUc3pE4vIMeMQTPBiaLzba2ViU20=",
+      "source": "registry"
+    }
+  }
+}
