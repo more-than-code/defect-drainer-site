@@ -4,6 +4,9 @@ export const CONSOLE_ORIGIN = 'https://console.defectdrainer.com';
 export const SIGN_IN_URL = `${CONSOLE_ORIGIN}/signin`;
 export const INTAKE_URL = 'https://api.defectdrainer.com/api/intake';
 export const SUPPORT_EMAIL = 'support@defectdrainer.com';
+// Page-view counting (Joe, 2026-12-13): GoatCounter's no-JavaScript pixel, so
+// the site still ships no client script. No cookies, no personal data.
+export const GOATCOUNTER_COUNT_URL = 'https://defectdrainer.goatcounter.com/count';
 export const WORKER_REPO_URL = 'https://github.com/more-than-code/defect-drainer-worker';
 export const TITLE = 'Defect Drainer: verified bug fixes from your coding agent';
 export const DESCRIPTION =

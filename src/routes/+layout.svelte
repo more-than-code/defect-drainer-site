@@ -1,10 +1,11 @@
 <script>
   import { page } from '$app/state';
-  import { SIGN_IN_URL, SITE_ORIGIN, SUPPORT_EMAIL } from '$lib/site.js';
+  import { GOATCOUNTER_COUNT_URL, SIGN_IN_URL, SITE_ORIGIN, SUPPORT_EMAIL } from '$lib/site.js';
 
   let { data, children } = $props();
 
   const canonical = $derived(`${SITE_ORIGIN}${page.url.pathname === '/' ? '/' : page.url.pathname}`);
+  const countPixel = $derived(`${GOATCOUNTER_COUNT_URL}?p=${encodeURIComponent(page.url.pathname)}`);
 </script>
 
 <svelte:head>
@@ -39,6 +40,7 @@
       <li><a href="mailto:{SUPPORT_EMAIL}">{SUPPORT_EMAIL}</a></li>
     </ul>
   </div>
+  <img class="count" src={countPixel} alt="" width="1" height="1" />
 </footer>
 
 <style>
@@ -204,6 +206,12 @@
     margin: 0;
     padding: 0;
     list-style: none;
+  }
+  .count {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
   }
   .footer-links a {
     display: inline-flex;

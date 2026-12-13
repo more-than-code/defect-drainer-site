@@ -19,6 +19,8 @@ const FORBIDDEN_NAMES = ['Tutored', 'ttd', 'Deploybot', 'Skill Forge', 'skill-fo
 // Hosts a built file may link to. Everything else is a third-party URL.
 const SITE_HOSTS = new Set(['defectdrainer.com', 'console.defectdrainer.com', 'api.defectdrainer.com']);
 const WORKER_REPO = 'https://github.com/more-than-code/defect-drainer-worker';
+// The one third party (Joe, 2026-12-13): GoatCounter's no-JS page-view pixel.
+const COUNT_PIXEL = 'https://defectdrainer.goatcounter.com/count?p=';
 const XML_NAMESPACES = new Set(['http://www.w3.org/2000/svg', 'http://www.sitemaps.org/schemas/sitemap/0.9']);
 
 // Wording each gate controls. Absent from every file while its flag is off.
@@ -144,12 +146,23 @@ describe('no client JavaScript, no third parties', () => {
         const clean = url.replace(/[.,;]+$/, '');
         if (XML_NAMESPACES.has(clean)) continue;
         if (clean === WORKER_REPO || clean.startsWith(`${WORKER_REPO}/`)) continue;
+        if (clean.startsWith(COUNT_PIXEL) && f.rel.endsWith('.html')) continue;
         const host = new URL(clean).hostname;
         if (clean.startsWith('https://') && SITE_HOSTS.has(host)) continue;
         hits.push(`${f.variant}: ${f.rel}: ${clean}`);
       }
     }
     assert.deepEqual(hits, []);
+  });
+});
+
+describe('page-view counting', () => {
+  test('every built page carries the GoatCounter pixel for its own path', () => {
+    const want = { 'index.html': '%2F', '404.html': '%2F404', 'privacy.html': '%2Fprivacy' };
+    for (const [rel, p] of Object.entries(want)) {
+      const html = readFileSync(join(outputs.legal, rel), 'utf8');
+      assert.ok(html.includes(`<img class="count`) && html.includes(`${COUNT_PIXEL}${p}"`), `${rel}: pixel for ${p}`);
+    }
   });
 });
 
