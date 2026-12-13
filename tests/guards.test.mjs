@@ -19,6 +19,16 @@ const FORBIDDEN_NAMES = ['Tutored', 'ttd', 'Deploybot', 'Skill Forge', 'skill-fo
 // Hosts a built file may link to. Everything else is a third-party URL.
 const SITE_HOSTS = new Set(['defectdrainer.com', 'console.defectdrainer.com', 'api.defectdrainer.com']);
 const WORKER_REPO = 'https://github.com/more-than-code/defect-drainer-worker';
+// The one third party and the one script (Joe, 2026-12-13): GoatCounter's
+// page-view counter, loaded from src/app.html on every page.
+const GOATCOUNTER_TAG =
+  '<script data-goatcounter="https://defectdrainer.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>';
+const GOATCOUNTER_URLS = new Set(['https://defectdrainer.goatcounter.com/count', 'https://gc.zgo.at/count.js']);
+
+/** A built file's text without the one allowed GoatCounter tag (HTML only). */
+function withoutCounter(f) {
+  return f.rel.endsWith('.html') ? f.text.split(GOATCOUNTER_TAG).join('') : f.text;
+}
 const XML_NAMESPACES = new Set(['http://www.w3.org/2000/svg', 'http://www.sitemaps.org/schemas/sitemap/0.9']);
 
 // Wording each gate controls. Absent from every file while its flag is off.
@@ -129,18 +139,18 @@ describe('wording', () => {
   });
 });
 
-describe('no client JavaScript, no third parties', () => {
-  test('zero <script> tags and no .js files', () => {
+describe('no client JavaScript but the counter, no other third parties', () => {
+  test('no <script> tag but the GoatCounter one, and no .js files', () => {
     const hits = builtFiles()
-      .filter((f) => f.rel.endsWith('.js') || /<script\b/i.test(f.text) || /javascript:/i.test(f.text))
+      .filter((f) => f.rel.endsWith('.js') || /<script\b/i.test(withoutCounter(f)) || /javascript:/i.test(f.text))
       .map((f) => `${f.variant}: ${f.rel}`);
     assert.deepEqual(hits, []);
   });
 
-  test('every URL is ours or the public worker repo', () => {
+  test('every URL is ours, the public worker repo or in the GoatCounter tag', () => {
     const hits = [];
     for (const f of builtFiles()) {
-      for (const url of f.text.match(/https?:\/\/[^\s"'<>)`\\]+/g) ?? []) {
+      for (const url of withoutCounter(f).match(/https?:\/\/[^\s"'<>)`\\]+/g) ?? []) {
         const clean = url.replace(/[.,;]+$/, '');
         if (XML_NAMESPACES.has(clean)) continue;
         if (clean === WORKER_REPO || clean.startsWith(`${WORKER_REPO}/`)) continue;
@@ -150,6 +160,20 @@ describe('no client JavaScript, no third parties', () => {
       }
     }
     assert.deepEqual(hits, []);
+  });
+});
+
+describe('page-view counting', () => {
+  test('every built HTML page loads the GoatCounter script exactly once', () => {
+    const hits = builtFiles()
+      .filter((f) => f.rel.endsWith('.html') && f.text.split(GOATCOUNTER_TAG).length !== 2)
+      .map((f) => `${f.variant}: ${f.rel}`);
+    assert.deepEqual(hits, []);
+  });
+
+  test('the tag uses only the GoatCounter URLs allowed above', () => {
+    const urls = GOATCOUNTER_TAG.match(/https:\/\/[^"]+/g);
+    assert.deepEqual(new Set(urls), GOATCOUNTER_URLS);
   });
 });
 

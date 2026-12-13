@@ -3,7 +3,8 @@
 Static landing site. Spec: `docs/hosting-and-landing.md` §4.4 in the control-plane repo
 (this site lived in its `site/` folder until 2026-11-27). SvelteKit 2 with
 `adapter-static`, `prerender = true` and `csr = false`: the output in `build/` is
-plain HTML and CSS with no client JavaScript. `scripts/postbuild.mjs` deletes the
+plain HTML and CSS; its only client JavaScript is GoatCounter's page-view script
+(`src/app.html`). `scripts/postbuild.mjs` deletes the
 client bundles SvelteKit still emits (they would carry gated wording). There is
 no `_redirects`: the apex serves only the site, and the console lives on
 `console.defectdrainer.com`, reached by the Sign in button (spec H9 as amended
@@ -48,7 +49,8 @@ build (`CF_PAGES_BRANCH=main`) and `LAUNCH=1` fail while any is left
 `tests/guards.test.mjs` builds three variants into `.test-out/` (all flags off,
 gates on, launch with placeholder legal fixtures) and checks every file: the
 forbidden-names list, "open source" only about the worker, no `®`, no `<script>`
-or `.js`, no URL outside our hosts and the public worker repo, gated wording, no
+but the one GoatCounter tag (on every page, exactly once), no `.js` file, no URL
+outside our hosts, the public worker repo and that tag, gated wording, no
 `_redirects` in any build, and the legal-page rules.
 
 ## Release (Cloudflare Pages)

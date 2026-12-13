@@ -7,8 +7,9 @@ The static landing site for defectdrainer.com. Read `README.md` first.
   planned work as planned, or leave it out.
 - Gated wording (worker, GitHub App, open source) stays behind its build
   flag. `pnpm test` enforces it.
-- No client JavaScript, no third-party URLs, no real customer, project or
-  infrastructure names (`tests/guards.test.mjs`).
+- No client JavaScript and no third-party URLs, except the one GoatCounter
+  page-view script in `src/app.html` (Joe, 2026-12-13); no real customer,
+  project or infrastructure names (`tests/guards.test.mjs`).
 - Work on a branch and open a PR into `main`. Merging into `main` publishes
   the site, so a merge needs Joe's OK.
 - Gates before you push: `pnpm check && pnpm build && pnpm test`.
