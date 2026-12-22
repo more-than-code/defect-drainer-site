@@ -71,8 +71,9 @@ the previous deployment" in the Pages dashboard.
 | Environment variables | `NODE_VERSION=22`, `SKIP_DEPENDENCY_INSTALL=1`; gate flags (above) only when each is approved |
 | Custom domain | `defectdrainer.com` |
 
-CI (`.github/workflows/ci.yml`) runs check, build and the guards on every push
-and pull request. It never deploys.
+CI (`.github/workflows/ci.yml`) runs check, build and the guards on every pull
+request, every push to `main` and a manual run, on GitHub-hosted runners. It
+never deploys.
 
 ## OG image
 

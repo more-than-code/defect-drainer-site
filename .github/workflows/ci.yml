@@ -1,6 +1,8 @@
 # Landing site gates: check, build, guards. Cloudflare Pages builds and
 # publishes the site itself from main (and a preview for each PR); this
-# workflow only runs the gates.
+# workflow only runs the gates. The site has no dev branch: every PR goes into
+# main and is a release, so the gates run on every PR, every push to main and
+# a manual run.
 name: ci
 
 on:
@@ -17,7 +19,9 @@ concurrency:
 
 jobs:
   gates:
-    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '["ubuntu-latest"]') }}
+    # A public repository: GitHub-hosted runners only, never the shared
+    # self-hosted one, so no CI_RUNS_ON switch here.
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
     steps:

@@ -12,3 +12,20 @@ The static landing site for defectdrainer.com. Read `README.md` first.
 - Work on a branch and open a PR into `main`. Merging into `main` publishes
   the site, so a merge needs Joe's OK.
 - Gates before you push: `pnpm check && pnpm build && pnpm test`.
+
+## Merging into dev
+
+This repository has no `dev` branch, so the project's CI gate policy applies
+like this:
+
+- Every PR goes into `main` and is a release PR, so CI
+  (`.github/workflows/ci.yml`) runs the gates on it, on every push to `main`
+  and on a manual run. No other branch has CI or a required check.
+- There is no path map: the site has one check, and it always runs. Its
+  exact commands, which the author also runs before opening the PR:
+  `pnpm install --frozen-lockfile && pnpm check && pnpm build && pnpm test`.
+- An independent reviewer reviews each PR. Merging into `main` publishes the
+  site, so the merge needs Joe's OK. The PR's branch is updated by merging
+  `origin/main` in, never by a rebase.
+- This repository is public: CI runs on GitHub-hosted runners only, never
+  the shared self-hosted runner.
