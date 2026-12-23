@@ -29,7 +29,7 @@ the build. A gated claim is absent from the HTML and `llms.txt` while its flag i
 
 | Flag | Turns on | Set to 1 when |
 |---|---|---|
-| `WORKER_LIVE` | Docs "Add a worker" and "on your worker" wording (while off, Docs and `llms.txt` say the worker arrives with its first release) | the worker (W3) is live in prod |
+| `WORKER_LIVE` | Docs "Add a worker" and "on your worker" wording, and closing a bug by Defect Drainer's own checks (while off, Docs and `llms.txt` say the worker arrives with its first release) | the worker (W3) is live in prod |
 | `GITHUB_LIVE` | the "Connect GitHub" setup step in Docs and `llms.txt` | the GitHub App (R4a) is live in prod |
 | `OSS_RELEASE` | the open-source text in Docs, and the GitHub entry in the header | the first non-prerelease worker release is out |
 | `LAUNCH` | nothing in the output; it is the launch-readiness check (H8) | launch day; the build fails unless the other two live flags are on and approved legal text exists |
@@ -71,7 +71,8 @@ Checked 2026-12-23 against the control plane's `main` (release-2026-12-22).
 | One holder per bug; an idle claim ends after 4 hours; no cap on open claims by default | same file, "The claim" |
 | Reporters need a Google sign-in, no GitHub account or repository access. Members can open a fix job's diff, so never write that they cannot see code | `docs/saas-auth.md`, `internal/api/routes.go` |
 | Defect Drainer never merges a pull request | `internal/github` has no merge call |
-| A bug closes on merge, or when its own checks and review pass | `docs/pr-merge-close.md` |
+| A bug closes on merge. Its own checks and review can close it too, but need a worker, so that text waits for `WORKER_LIVE` | `docs/pr-merge-close.md`, `docs/sandboxed-verify.md` |
+| Free during early access | our Terms, `src/content/terms.html` |
 | The agent acts as the user, in the projects picked, with read, report and work rights | `docs/contracts/mcp-tools-v1.md` §2.3 |
 | GitHub: agents that take issues, default checks, one issue given to several agents, Playwright (takes screenshots) on by default, who can open issues | GitHub's docs, blog and changelog, read through web search summaries |
 | Linear: agent as delegate, draft pull requests, optional screenshots, Asks | Linear's docs, read through web search summaries |
@@ -125,12 +126,22 @@ comment.
 
 ## Pitch video
 
-`static/video/pitch.mp4` (60 s, 1920×1080, H.264 with sound), its poster and its captions
+`static/video/pitch-2.mp4` (60 s, 1920×1080, H.264 with sound), its cover and its captions
 are shown by `src/lib/components/PitchVideo.svelte` right under the hero. The film is
-rendered outside this repo. When its words change, replace all three files and the
-text under the player: a guard checks that the captions and that text say the same.
-The poster is the film's own frame at 39.3 s (the result, with its "Illustrative interface"
-label): `ffmpeg -ss 39.3 -i static/video/pitch.mp4 -frames:v 1 -q:v 3 static/video/pitch-poster.jpg`.
+rendered outside this repo. When its words change, replace the files and the text under the
+player: a guard checks that the captions and that text say the same.
+
+- Browsers keep these files for hours. Give a changed film or cover a new file name, or
+  returning visitors see the old one.
+- The first 1.2 s hold the settled opening frame, so the film never opens empty; the rest of
+  the picture and the sound are the approved film's:
+  `ffmpeg -i film.mp4 -filter_complex "[0:v]trim=start_frame=36,setpts=PTS-STARTPTS,tpad=start=36:start_mode=clone[v]" -map "[v]" -map 0:a -c:a copy -c:v libx264 -preset slow -crf 16 -tune animation -pix_fmt yuv420p -movflags +faststart static/video/pitch-2.mp4`
+- The cover, `pitch-result.jpg`, is the film's frame at 39.3 s (the result, with its
+  "Illustrative interface" label), with the card moved 110 px right to leave the centre
+  free for the play button.
+- The large play button is CSS over the player (`play.svg`), never part of the cover: a tap on
+  a touch screen doesn't play the video, and Safari and Firefox draw their own. After a change,
+  try a mouse click and a touch tap.
 
 ## Updated date
 

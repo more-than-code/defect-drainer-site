@@ -18,7 +18,7 @@
       icon: 'inbox',
       tone: 'info',
       title: 'Every bug in one list',
-      text: 'Testers you invite report what they see, with no GitHub account or repository access. Your app can report too.',
+      text: 'Testers you invite report what they see, and need no GitHub account. Your app can report too.',
     },
     {
       icon: 'claim',
@@ -30,7 +30,7 @@
       icon: 'merge',
       tone: 'ok',
       title: 'Your team decides what ships',
-      text: 'Fixes arrive as branches and pull requests on GitHub, for your team to review and merge.',
+      text: 'A fix is offered on GitHub as a pull request: a proposed change that your team can read, then accept or turn down.',
     },
   ];
 
@@ -74,6 +74,7 @@
     </p>
     <div class="actions">
       <a class="button" href="/docs#setup">Get started</a>
+      <span class="note">Free during early access</span>
     </div>
   </div>
 </section>
@@ -103,7 +104,7 @@
         <li><span class="walk-icon info"><Icon name="report" size={18} /></span><span><strong>Someone reports it</strong> in plain words, with a screenshot.</span></li>
         <li><span class="walk-icon warn"><Icon name="agent" size={18} /></span><span><strong>One agent takes it</strong> and works on a fix.</span></li>
         <li><span class="walk-icon ok"><Icon name="camera" size={18} /></span><span><strong>The agent shows the result.</strong> The word "fixed" on its own is refused.</span></li>
-        <li><span class="walk-icon ok"><Icon name="merge" size={18} /></span><span><strong>You review and merge it.</strong> Once it is merged, the bug is closed, with a link to the pull request.</span></li>
+        <li><span class="walk-icon ok"><Icon name="merge" size={18} /></span><span><strong>The bug closes when the fix is merged,</strong> with a link to its pull request.</span></li>
       </ol>
     </div>
     <figure class="example-art">
@@ -217,7 +218,6 @@
     background: var(--bg-soft);
   }
   h1 {
-    max-width: 48rem;
     margin: 0 auto 16px;
     font-size: clamp(2.1rem, 6vw, 3.4rem);
     line-height: 1.1;
@@ -257,7 +257,7 @@
     white-space: nowrap;
   }
   .hero {
-    padding: 48px 0 28px;
+    padding: 40px 0 20px;
     text-align: center;
   }
   .lede {
@@ -273,6 +273,7 @@
   .actions {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     justify-content: center;
     gap: 12px;
     margin: 24px 0 12px;
