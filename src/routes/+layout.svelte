@@ -10,6 +10,9 @@
     { href: '/docs', label: 'Docs' },
   ];
 
+  const updatedText = $derived(
+    new Date(data.updated).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }),
+  );
   const canonical = $derived(`${SITE_ORIGIN}${page.url.pathname === '/' ? '/' : page.url.pathname}`);
 </script>
 
@@ -61,6 +64,7 @@
 
 <footer class="site-footer">
   <div class="wrap footer-row">
+    <p class="updated">Updated <time datetime={data.updated}>{updatedText}</time></p>
     <ul class="footer-links">
       <li><a href="/docs">Docs</a></li>
       <li><a href="/llms.txt">For AI agents: llms.txt</a></li>
@@ -154,7 +158,9 @@
     color: var(--brand-text);
   }
   :global(.button.small) {
+    flex: none;
     padding: 8px 16px;
+    white-space: nowrap;
   }
   :global(:focus-visible) {
     outline: 3px solid var(--brand);
@@ -221,6 +227,7 @@
     padding: 0 8px;
     cursor: pointer;
     font-weight: 600;
+    white-space: nowrap;
     list-style: none;
   }
   .menu summary::-webkit-details-marker {
@@ -255,6 +262,13 @@
       display: block;
     }
   }
+  @media (max-width: 359px) {
+    .header-row,
+    .brand,
+    nav {
+      gap: 6px;
+    }
+  }
   .site-footer {
     border-top: 1px solid var(--border);
     background: var(--bg-soft);
@@ -265,10 +279,13 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: flex-end;
-    gap: 8px 24px;
+    justify-content: space-between;
+    gap: 0 24px;
     padding-top: 16px;
     padding-bottom: 16px;
+  }
+  .updated {
+    margin: 0;
   }
   .footer-links {
     display: flex;

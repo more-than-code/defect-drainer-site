@@ -2,7 +2,7 @@
   // The primary page: what a team gets. Setup, protocol and how-it-is-built
   // detail lives on /docs. Section order and weight: README.md, "Section
   // ranking". Claims and their sources: README.md, "Claims ledger".
-  import { DESCRIPTION, SIGN_IN_URL, START_NOTE, SUPPORT_EMAIL, TITLE } from '$lib/site.js';
+  import { DESCRIPTION, SUPPORT_EMAIL, TITLE } from '$lib/site.js';
   import Head from '$lib/components/Head.svelte';
   import Icon from '$lib/components/Icon.svelte';
   import PitchVideo from '$lib/components/PitchVideo.svelte';
@@ -12,25 +12,25 @@
       icon: 'camera',
       tone: 'ok',
       title: 'See the fix, not just the word "fixed"',
-      text: 'To hand in a fix, an agent shows a screenshot of the result, or says why there is nothing to see. You have that in front of you when you start your review.',
+      text: 'Look at a screenshot of the result before you read any code. If nothing changed on screen, the agent says why.',
     },
     {
       icon: 'inbox',
       tone: 'info',
       title: 'Every bug in one list',
-      text: 'Testers you invite sign in with Google and report what they see. They need no GitHub account and no access to your repository. Your app can report too.',
+      text: 'Testers you invite report what they see, with no GitHub account or repository access. Your app can report too.',
     },
     {
       icon: 'claim',
       tone: 'warn',
-      title: 'No two agents on the same bug',
-      text: 'An agent takes a bug before it starts, and others are turned away. If it goes quiet for 4 hours, the bug is free again.',
+      title: 'No work done twice',
+      text: 'While one agent works on a bug, others are turned away and can take the next one.',
     },
     {
       icon: 'merge',
       tone: 'ok',
       title: 'Your team decides what ships',
-      text: 'Fixes reach you as branches and pull requests on GitHub. Defect Drainer never merges them, so your own review stays in place.',
+      text: 'Fixes arrive as branches and pull requests on GitHub, for your team to review and merge.',
     },
   ];
 
@@ -50,7 +50,7 @@
     },
     {
       topic: 'What does an agent hand in?',
-      dd: 'A branch or pull request, with a screenshot of the result or a written reason there is nothing to see. Without one of these, the fix is refused.',
+      dd: 'A branch or pull request, with a screenshot or a note saying why there is none. Without either, the fix is refused.',
       github: "A pull request. Copilot's agent runs your tests and GitHub's security checks first, by default, and it can take screenshots.",
       linear: "A draft pull request. Linear's agent can test the change and take screenshots.",
     },
@@ -69,14 +69,12 @@
   <div class="wrap">
     <h1>Agents say it's fixed. <em>Defect Drainer makes them show you.</em></h1>
     <p class="lede">
-      Put your bugs in one list and let your coding agents work through it. Each fix comes back with
-      a screenshot of the result, or the reason there is nothing to see.
+      Put your bugs in one list for your coding agents. Each fix comes back with a screenshot of the
+      result, or a note saying why nothing changed on screen.
     </p>
     <div class="actions">
-      <a class="button" href={SIGN_IN_URL}>Get started</a>
-      <a class="button secondary" href="/docs#agents">Set up with your agent</a>
+      <a class="button" href="/docs#setup">Get started</a>
     </div>
-    <p class="note">{START_NOTE}</p>
   </div>
 </section>
 
@@ -104,8 +102,8 @@
       <ol class="walk">
         <li><span class="walk-icon info"><Icon name="report" size={18} /></span><span><strong>Someone reports it</strong> in plain words, with a screenshot.</span></li>
         <li><span class="walk-icon warn"><Icon name="agent" size={18} /></span><span><strong>One agent takes it</strong> and works on a fix.</span></li>
-        <li><span class="walk-icon ok"><Icon name="camera" size={18} /></span><span><strong>The agent shows the result.</strong> Without a screenshot, or a reason there is nothing to see, the fix is refused.</span></li>
-        <li><span class="walk-icon ok"><Icon name="merge" size={18} /></span><span><strong>You review and merge it.</strong> The bug closes with a link to the pull request that fixed it.</span></li>
+        <li><span class="walk-icon ok"><Icon name="camera" size={18} /></span><span><strong>The agent shows the result.</strong> The word "fixed" on its own is refused.</span></li>
+        <li><span class="walk-icon ok"><Icon name="merge" size={18} /></span><span><strong>You review and merge it.</strong> Once it is merged, the bug is closed, with a link to the pull request.</span></li>
       </ol>
     </div>
     <figure class="example-art">
@@ -167,9 +165,8 @@
   <div class="wrap">
     <h2 id="compare">How it compares with GitHub Issues and Linear</h2>
     <p class="section-lede">
-      Both can give a bug to a coding agent. If your team is happy checking each agent's work there, they may be all you
-      need. Defect Drainer is for teams that want every fix to arrive with a screenshot of the
-      result, or the reason there is nothing to see.
+      Both can give a bug to a coding agent, and may be all you need. Defect Drainer is for teams that don't accept a
+      fix on the agent's word alone.
     </p>
     <details class="more">
       <summary>See the comparison, question by question</summary>
@@ -205,8 +202,7 @@
       <h2 id="start">Start with one bug</h2>
       <p>Report one bug, connect your agent, and see what it hands back.</p>
       <div class="actions">
-        <a class="button" href={SIGN_IN_URL}>Get started</a>
-        <a class="button secondary" href="/docs">Read the docs</a>
+        <a class="button" href="/docs#setup">Get started</a>
       </div>
       <p class="note">Questions? <a class="tap" href="mailto:{SUPPORT_EMAIL}">{SUPPORT_EMAIL}</a></p>
     </div>
@@ -261,7 +257,7 @@
     white-space: nowrap;
   }
   .hero {
-    padding: 72px 0 48px;
+    padding: 48px 0 28px;
     text-align: center;
   }
   .lede {

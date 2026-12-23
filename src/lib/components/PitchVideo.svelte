@@ -17,6 +17,7 @@
       <source src="/video/pitch.mp4" type="video/mp4" />
       <track kind="captions" src="/video/pitch.vtt" srclang="en" label="English" />
     </video>
+    <p class="made-up">Illustrative interface: the shop, bugs and names are made up.</p>
     <details>
       <summary>Read what the video says</summary>
       <p id="pitch-text">
@@ -26,7 +27,6 @@
         or tells you why there's nothing to see. The testers you invite report to one list, with no repository access.
         And each bug has one agent on it at a time. Agents say it's fixed. Defect Drainer makes them show you.
       </p>
-      <p class="made-up">The shop, bugs and names in the video are made up, and its screens are simplified drawings.</p>
     </details>
   </div>
 </section>
@@ -55,9 +55,6 @@
     border-radius: var(--radius);
     background: #f5f5f0;
   }
-  details {
-    margin-top: 12px;
-  }
   summary {
     width: fit-content;
     padding: 12px 0;
@@ -68,6 +65,7 @@
     margin: 0 0 12px;
   }
   .made-up {
+    margin: 8px 0 0;
     color: var(--muted);
     font-size: 0.95rem;
   }

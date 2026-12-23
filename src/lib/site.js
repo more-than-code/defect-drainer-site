@@ -9,12 +9,12 @@ export const MCP_URL = 'https://mcp.defectdrainer.com/mcp';
 export const AGENT_PROMPT = `Read ${SITE_ORIGIN}/llms.txt and help me set up Defect Drainer.`;
 export const TITLE = "Defect Drainer: agents say it's fixed, make them show you";
 export const DESCRIPTION =
-  'One list for every bug, and one coding agent on each. To hand in a fix, the agent shows you the result or says why there is nothing to see.';
+  'One list for every bug, and one coding agent on each. To hand in a fix, the agent shows you the result or says why nothing changed on screen.';
 export const OG_ALT = "Agents say it's fixed. Defect Drainer makes them show you.";
 export const DOCS_TITLE = 'Docs · Defect Drainer';
 export const DOCS_DESCRIPTION =
   'Set up Defect Drainer, connect your coding agent over MCP, file reports from your app, and see what a fix must show.';
-// Sign-up line under the hero (open sign-up, Joe 2026-11-28).
+// Sign-up line in llms.txt (open sign-up, Joe 2026-11-28).
 export const START_NOTE = 'Sign in with Google and create your organisation.';
 // Shown in Docs and llms.txt only while WORKER_LIVE=0.
 export const WORKER_NOTE_PRE_RELEASE =
