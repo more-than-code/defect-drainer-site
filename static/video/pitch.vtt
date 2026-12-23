@@ -1,0 +1,43 @@
+WEBVTT
+
+00:00:00.300 --> 00:00:02.450
+Your agent says the bug is fixed.
+
+00:00:02.650 --> 00:00:04.600
+Is it?
+
+00:00:05.300 --> 00:00:09.700
+So you open the app, and check it yourself.
+
+00:00:10.200 --> 00:00:14.700
+Then you do it again, for the next one.
+
+00:00:15.300 --> 00:00:19.600
+Two agents pick up the same bug.
+
+00:00:20.300 --> 00:00:24.600
+A tester's report gets lost in a chat.
+
+00:00:25.400 --> 00:00:32.000
+The more agents you run, the more there is to check.
+
+00:00:32.800 --> 00:00:37.200
+With Defect Drainer, an agent can't just say it's fixed.
+
+00:00:37.600 --> 00:00:39.750
+It shows you the result,
+
+00:00:39.950 --> 00:00:42.400
+or tells you why there's nothing to see.
+
+00:00:42.750 --> 00:00:47.300
+The testers you invite report to one list, with no repository access.
+
+00:00:47.800 --> 00:00:52.100
+And each bug has one agent on it at a time.
+
+00:00:52.750 --> 00:00:54.400
+Agents say it's fixed.
+
+00:00:54.500 --> 00:00:59.000
+Defect Drainer makes them show you.

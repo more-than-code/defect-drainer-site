@@ -5,6 +5,7 @@
   import { DESCRIPTION, SIGN_IN_URL, START_NOTE, SUPPORT_EMAIL, TITLE } from '$lib/site.js';
   import Head from '$lib/components/Head.svelte';
   import Icon from '$lib/components/Icon.svelte';
+  import PitchVideo from '$lib/components/PitchVideo.svelte';
 
   const values = [
     {
@@ -78,6 +79,8 @@
     <p class="note">{START_NOTE}</p>
   </div>
 </section>
+
+<PitchVideo />
 
 <section class="band" aria-labelledby="value">
   <div class="wrap">
@@ -258,7 +261,7 @@
     white-space: nowrap;
   }
   .hero {
-    padding: 72px 0 56px;
+    padding: 72px 0 48px;
     text-align: center;
   }
   .lede {

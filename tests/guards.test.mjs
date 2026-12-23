@@ -239,6 +239,26 @@ describe('launch', () => {
   });
 });
 
+describe('pitch video', () => {
+  test('the visitor starts it, its files are built, and the page says what it says', () => {
+    const html = readFileSync(join(outputs.off, 'index.html'), 'utf8');
+    const video = html.match(/<video\b[\s\S]*?<\/video>/)?.[0] ?? '';
+    assert.match(video, /<video\b[^>]*\bcontrols\b/);
+    assert.doesNotMatch(video, /\bautoplay\b/);
+    const paths = [...video.matchAll(/(?:src|poster)="([^"]+)"/g)].map((m) => m[1]);
+    assert.deepEqual(paths.sort(), ['/video/pitch-poster.jpg', '/video/pitch.mp4', '/video/pitch.vtt']);
+    for (const path of paths) assert.ok(existsSync(join(outputs.off, path)), path);
+    const spoken = readFileSync(join(SITE, 'static/video/pitch.vtt'), 'utf8')
+      .split('\n')
+      .filter((line) => line && line !== 'WEBVTT' && !line.includes('-->'))
+      .join(' ');
+    // Compare words only: the captions punctuate for the voice's pauses.
+    const words = (/** @type {string} */ s) => s.toLowerCase().replace(/[^a-z' ]/g, '').replace(/\s+/g, ' ').trim();
+    const transcript = visibleText(html.match(/<p id="pitch-text"[\s\S]*?<\/p>/)?.[0] ?? '');
+    assert.equal(words(transcript.replace(/\s+/g, ' ')), words(spoken));
+  });
+});
+
 describe('machine-readable files', () => {
   test('robots.txt names the sitemap; llms.txt names the intake address', () => {
     const dir = outputs.off;
