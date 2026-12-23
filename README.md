@@ -79,3 +79,10 @@ never deploys.
 
 `static/og.png` (1200×630) is rendered from `og/og.html`; the command is in that
 file's header comment.
+
+## Pitch video
+
+`static/video/pitch.mp4` (60 s, 1920×1080, H.264 with sound), its poster and its captions
+are shown by `src/lib/components/PitchVideo.svelte` right under the hero. The film is
+rendered outside this repo. When its words change, replace all three files and the
+text under the player: a guard checks that the captions and that text say the same.

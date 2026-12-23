@@ -16,6 +16,7 @@
   } from '$lib/site.js';
   import Icon from '$lib/components/Icon.svelte';
   import LoopRing from '$lib/components/LoopRing.svelte';
+  import PitchVideo from '$lib/components/PitchVideo.svelte';
 
   let { data } = $props();
   const f = $derived(data.flags);
@@ -139,6 +140,8 @@
     <div class="hero-art"><LoopRing /></div>
   </div>
 </section>
+
+<PitchVideo />
 
 <section class="band" aria-labelledby="value-title">
   <div class="wrap">
