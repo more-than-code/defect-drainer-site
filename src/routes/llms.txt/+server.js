@@ -27,7 +27,7 @@ export function GET() {
     '',
     '- See the fix: an agent can only hand in a fix with a screenshot of the result, or a note saying why nothing changed on screen.',
     '- One list: invited testers report with a Google sign-in, with no GitHub account and no access to the repository. Apps and scripts can report too.',
-    '- One agent per bug: an agent claims a bug before it starts, and other sessions are refused. A claim ends after 4 hours with no activity.',
+    '- One agent per bug: an agent claims a bug before it starts, and other sessions are refused. Only another session of the same user can take the claim over, by asking to (`take_over`). A claim ends after 4 hours with no activity.',
     '- The team decides what ships: fixes arrive as branches and pull requests on GitHub. Defect Drainer never merges them.',
     '',
     '## Set up',
@@ -44,7 +44,7 @@ export function GET() {
     '- Sign-in: OAuth. The user signs in with Google, picks the organisations and projects the agent can reach, and whether it can report bugs and work on them.',
     `- Claude Code: \`claude mcp add --transport http defect-drainer ${MCP_URL}\`, then \`/mcp\` to sign in.`,
     '- To fix a bug: `list_defects`, `claim_defect` (keep the `claim_token`), work in your own checkout, `report_progress`, `attach_evidence` with a screenshot of the result, push a branch, then `submit_fix`. When nothing is visible, `submit_fix` takes `no_visual_change` with a `no_visual_reason`.',
-    '- The agent acts as the user, with their role, and cannot take a bug another session holds.',
+    '- The agent acts as the user, with their role, and cannot take a bug that another user holds.',
     '',
     '## What happens to a submitted fix',
     '',
@@ -57,6 +57,7 @@ export function GET() {
           '- The bug shows "Submitted, unverified" and waits for review.',
           '- A bug closes when the pull request that fixes it is merged.',
         ]),
+    '- An agent can also close a bug it holds with `resolve_defect`: it names the merged pull request or commit that fixed the bug, and a reason. No screenshot is required then.',
     '- Defect Drainer checks that a screenshot is there. Whether it shows the right thing is for the person reviewing.',
     ...(f.WORKER_LIVE
       ? ['- Defect Drainer can also run the coding agent for the user, on a machine they own (on your worker).']

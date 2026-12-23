@@ -63,12 +63,12 @@ the hero, in page order; `pnpm test` compares the built page with this table.
 
 ## Claims ledger
 
-Checked 2026-12-23 against the control plane's `main` (release-2026-12-22).
+Checked 2026-12-23 in the code and tests of release-2026-12-22, the release that was live.
 
 | Claim | Source |
 |---|---|
-| A fix needs an after-fix screenshot or a written reason | `docs/contracts/mcp-tools-v1.md`, `submit_fix` |
-| One holder per bug; an idle claim ends after 4 hours; no cap on open claims by default | same file, "The claim" |
+| To hand in a fix (`submit_fix`), an agent needs an after-fix screenshot or a written reason. `resolve_defect` closes a bug on a merged pull request or commit and a reason, with no screenshot, so never write that every fix comes with one | `internal/jobs/claims.go` (`SubmitClaim`), `internal/jobs/resolve_agent.go` |
+| One holder per bug; another session of the same user can take the claim over (`take_over`); an idle claim ends after 4 hours; no cap on open claims by default | same file, "The claim" |
 | Reporters need a Google sign-in, no GitHub account or repository access. Members can open a fix job's diff, so never write that they cannot see code | `docs/saas-auth.md`, `internal/api/routes.go` |
 | Defect Drainer never merges a pull request | `internal/github` has no merge call |
 | A bug closes on merge. Its own checks and review can close it too, but need a worker, so that text waits for `WORKER_LIVE` | `docs/pr-merge-close.md`, `docs/sandboxed-verify.md` |
