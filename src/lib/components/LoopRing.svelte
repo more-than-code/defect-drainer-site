@@ -1,5 +1,5 @@
 <!--
-  Defect Drainer's loop as a ring: Report, Start, Fix, Prove, Ship, Learn.
+  Defect Drainer's loop as a ring: Report, Start, Fix, Show, Ship, Learn.
   Adapted from the DD inner-ring visual (project files
   dd-assets/marketing/visuals/loop-ring-inner.html, Joe 2026-11-22: "Keep DD's
   ring", "mostly inner loop"). Pure SVG and CSS: a highlight walks the steps
@@ -9,7 +9,7 @@
   class="ring"
   viewBox="60 60 680 680"
   role="img"
-  aria-label="Defect Drainer's loop, clockwise: Report, Start, Fix, Prove, Ship, Learn, then back to Report. A dashed path goes from Prove back to Fix: a fix that isn't proven is held, with the reason."
+  aria-label="Defect Drainer's loop, clockwise: Report, Start, Fix, Show, Ship, Learn, then back to Report. A dashed path goes from Show back to Fix: a fix with nothing to show for it is not accepted."
 >
   <defs>
     <marker id="ring-ah" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="7" markerHeight="7" orient="auto">
@@ -27,33 +27,33 @@
   </g>
   <g class="seg s2">
     <path d="M562.6 133.7A312 312 0 0 1 711.9 392.4L603.9 395.0A204 204 0 0 0 506.3 225.9Z" />
-    <text class="num" x="623.4" y="247">02</text><text class="name" x="623.4" y="275">Start</text>
-    <text class="sub" x="623.4" y="299">ours or yours</text>
+    <text class="num" x="642" y="247">02</text><text class="name" x="642" y="275">Start</text>
+    <text class="sub" x="642" y="299">ours or yours</text>
   </g>
   <g class="seg s3">
     <path d="M711.9 407.6A312 312 0 0 1 562.6 666.3L506.3 574.1A204 204 0 0 0 603.9 405.0Z" />
-    <text class="num" x="623.4" y="505">03</text><text class="name" x="623.4" y="533">Fix</text>
-    <text class="sub" x="623.4" y="557">own branch</text>
+    <text class="num" x="608" y="505">03</text><text class="name" x="608" y="533">Fix</text>
+    <text class="sub" x="608" y="557">own branch</text>
   </g>
   <g class="seg s4 key">
     <path d="M549.4 673.9A312 312 0 0 1 250.6 673.9L302.3 579.1A204 204 0 0 0 497.7 579.1Z" />
-    <text class="num" x="400" y="634">04</text><text class="name" x="400" y="662">Prove</text>
-    <text class="sub" x="400" y="686">checks, review, evidence</text>
+    <text class="num" x="400" y="634">04</text><text class="name" x="400" y="662">Show</text>
+    <text class="sub" x="400" y="686">show the result</text>
   </g>
   <g class="seg s5">
     <path d="M237.4 666.3A312 312 0 0 1 88.1 407.6L196.1 405.0A204 204 0 0 0 293.7 574.1Z" />
-    <text class="num" x="176.6" y="505">05</text><text class="name" x="176.6" y="533">Ship</text>
-    <text class="sub" x="176.6" y="557">a pull request</text>
+    <text class="num" x="192" y="505">05</text><text class="name" x="192" y="533">Ship</text>
+    <text class="sub" x="192" y="557">a pull request</text>
   </g>
   <g class="seg s6">
     <path d="M88.1 392.4A312 312 0 0 1 237.4 133.7L293.7 225.9A204 204 0 0 0 196.1 395.0Z" />
-    <text class="num" x="176.6" y="247">06</text><text class="name" x="176.6" y="275">Learn</text>
-    <text class="sub" x="176.6" y="299">gaps filed</text>
+    <text class="num" x="158" y="247">06</text><text class="name" x="158" y="275">Learn</text>
+    <text class="sub" x="158" y="299">bugs filed</text>
   </g>
 
   <path class="held" d="M425.3 580.2A182 182 0 0 0 543.4 512.1" marker-end="url(#ring-ah)" />
-  <text class="held-t" x="478" y="522" text-anchor="end">Not proven?</text>
-  <text class="held-t" x="478" y="540" text-anchor="end">Held, with the reason.</text>
+  <text class="held-t" x="478" y="522" text-anchor="end">Nothing shown?</text>
+  <text class="held-t" x="478" y="540" text-anchor="end">Not accepted.</text>
 
   <g transform="translate(368 300) scale(1)">
     <rect width="64" height="64" rx="14" fill="#0F6E56" />
@@ -61,9 +61,9 @@
     <path d="M24.5 39l5.5 5.5 10-11" fill="none" stroke="#0F6E56" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
   </g>
   <text class="core-t" x="400" y="410">One list.</text>
-  <text class="core-t" x="400" y="442">Proof before done.</text>
+  <text class="core-t" x="400" y="442">Shown, not just said.</text>
   <text class="core-s" x="400" y="474">Your agent or ours,</text>
-  <text class="core-s" x="400" y="496">the same checks.</text>
+  <text class="core-s" x="400" y="496">the same rule.</text>
 </svg>
 
 <style>
@@ -75,7 +75,7 @@
     font-family: var(--font);
   }
   /* One colour per stage, cool to warm around the loop. All carry white
-     text at 5:1 or better; Prove keeps the darkest brand green. */
+     text at 5:1 or better; Show keeps the darkest brand green. */
   .s1 {
     --seg: #2b5fa3;
   }
@@ -142,7 +142,7 @@
   }
   .core-t {
     fill: var(--text);
-    font-size: 27px;
+    font-size: 25px;
     font-weight: 700;
     text-anchor: middle;
   }

@@ -29,10 +29,52 @@ the build. A gated claim is absent from the HTML and `llms.txt` while its flag i
 
 | Flag | Turns on | Set to 1 when |
 |---|---|---|
-| `WORKER_LIVE` | "on your worker" wording; How it works "Add a worker"; the short early-access line (while off, the hero and `llms.txt` say the worker arrives with its first release) | the worker (W3) is live in prod |
-| `GITHUB_LIVE` | How it works "Sign in and connect GitHub" | the GitHub App (R4a) is live in prod |
-| `OSS_RELEASE` | the "The worker is open source" section | the first non-prerelease worker release is out |
+| `WORKER_LIVE` | Docs "Add a worker" and "on your worker" wording (while off, Docs and `llms.txt` say the worker arrives with its first release) | the worker (W3) is live in prod |
+| `GITHUB_LIVE` | the "Connect GitHub" setup step in Docs and `llms.txt` | the GitHub App (R4a) is live in prod |
+| `OSS_RELEASE` | the open-source text in Docs, and the GitHub entry in the header | the first non-prerelease worker release is out |
 | `LAUNCH` | nothing in the output; it is the launch-readiness check (H8) | launch day; the build fails unless the other two live flags are on and approved legal text exists |
+
+## Section ranking
+
+The primary page (`/`) says what a team gets. Setup, connections and how the
+parts work live on `/docs` (Joe, 2026-12-23). One row per section of `/` after
+the hero, in page order; `pnpm test` compares the built page with this table.
+
+| Section id | Question it answers | Rank | Weight |
+|---|---|---|---|
+| `value` | What does my team get? | 1 | highlight, four cards |
+| `how-it-works` | What happens to a bug? | 2 | steps and an illustration |
+| `agents` | How does it work with my coding agent? | 3 | short text, simple diagram, link to Docs |
+| `safety` | What stays under our control? | 4 | plain |
+| `compare` | How does it differ from what we use? | 5 | short text, table behind an expander |
+| `start` | How do we begin? | 6 | closing band |
+
+## Header record
+
+| Field | Value |
+|---|---|
+| Product name (brand) | Defect Drainer |
+| Short name | none |
+| Page links, in order | Compare (`/#compare`), Docs (`/docs`) |
+| GitHub | the worker repo, behind `OSS_RELEASE` |
+| Sign in | `https://console.defectdrainer.com/signin` |
+| Exceptions | GitHub links to the worker, because the main product repo is private |
+
+## Claims ledger
+
+Checked 2026-12-23 against the control plane's `main` (release-2026-12-22).
+
+| Claim | Source |
+|---|---|
+| A fix needs an after-fix screenshot or a written reason | `docs/contracts/mcp-tools-v1.md`, `submit_fix` |
+| One holder per bug; an idle claim ends after 4 hours; no cap on open claims by default | same file, "The claim" |
+| Reporters need a Google sign-in, no GitHub account or repository access. Members can open a fix job's diff, so never write that they cannot see code | `docs/saas-auth.md`, `internal/api/routes.go` |
+| Defect Drainer never merges a pull request | `internal/github` has no merge call |
+| A bug closes on merge, or when its own checks and review pass | `docs/pr-merge-close.md` |
+| The agent acts as the user, in the projects picked, with read, report and work rights | `docs/contracts/mcp-tools-v1.md` §2.3 |
+| Test-account passwords are never stored | `docs/api-error-codes.md` |
+| GitHub: agents that take issues, default checks, up to 10 assignees, who can open issues | GitHub's docs and changelog, read through web search summaries |
+| Linear: agent as delegate, draft pull requests, optional screenshots, Asks | Linear's docs, read through web search summaries |
 
 ## Privacy and Terms
 
@@ -49,7 +91,8 @@ build (`CF_PAGES_BRANCH=main`) and `LAUNCH=1` fail while any is left
 gates on, launch with placeholder legal fixtures) and checks every file: the
 forbidden-names list, "open source" only about the worker, no `®`, no `<script>`
 or `.js`, no URL outside our hosts and the public worker repo, gated wording, no
-`_redirects` in any build, and the legal-page rules.
+`_redirects` in any build, the legal-page rules, the section order, the header,
+no setup detail on the primary page, and the link-preview tags on every page.
 
 ## Release (Cloudflare Pages)
 
@@ -77,5 +120,5 @@ never deploys.
 
 ## OG image
 
-`static/og.png` (1200×630) is rendered from `og/og.html`; the command is in that
-file's header comment.
+`static/og.png` (1200×630) is rendered from `og/og.html`; see that file's header
+comment.
