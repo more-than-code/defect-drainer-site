@@ -59,7 +59,7 @@ the hero, in page order; `pnpm test` compares the built page with this table.
 | Page links, in order | Compare (`/#compare`), Docs (`/docs`) |
 | GitHub | the worker repo, behind `OSS_RELEASE` |
 | Sign in | `https://console.defectdrainer.com/signin` |
-| Exceptions | GitHub links to the worker, because the main product repo is private |
+| Exceptions | GitHub links to the worker, because the main product repo is private; the entry stays out until `OSS_RELEASE` is on (the worker has only pre-releases) |
 
 ## Claims ledger
 
@@ -129,3 +129,12 @@ comment.
 are shown by `src/lib/components/PitchVideo.svelte` right under the hero. The film is
 rendered outside this repo. When its words change, replace all three files and the
 text under the player: a guard checks that the captions and that text say the same.
+The poster is the film's own frame at 39.3 s (the result, with its "Illustrative interface"
+label): `ffmpeg -ss 39.3 -i static/video/pitch.mp4 -frames:v 1 -q:v 3 static/video/pitch-poster.jpg`.
+
+## Updated date
+
+The footer's date and the sitemap's `lastmod` are the last commit that changed `src/routes`,
+`src/lib`, `src/content` or `static` (`src/lib/updated.js`), never the build time. Cloudflare
+Pages clones one commit, so the build fetches the rest of the public history first, and fails
+if it can't.

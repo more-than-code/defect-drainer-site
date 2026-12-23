@@ -6,6 +6,7 @@
 //   launch every flag 1, with placeholder (non-legal) Privacy/Terms fixtures
 //   legal  every flag 0, with the repo's own src/content/ text (drafts render)
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { before, describe, test } from 'node:test';
@@ -286,7 +287,33 @@ function pages(dir) {
     .map((f) => ({ name: f.rel, html: f.text }));
 }
 
+describe('Updated date', () => {
+  test('every page shows one real date from git history, and the sitemap has the same', () => {
+    const want = execFileSync(
+      'git',
+      ['log', '-1', '-M100%', '--diff-filter=AMD', '--date=format-local:%Y-%m-%d', '--format=%cd', '--', 'src/routes', 'src/lib', 'src/content', 'static'],
+      { cwd: SITE, encoding: 'utf8', env: { ...process.env, TZ: 'UTC' } },
+    ).trim();
+    assert.match(want, /^\d{4}-\d{2}-\d{2}$/);
+    assert.ok(want <= new Date().toISOString().slice(0, 10), `${want} is in the future`);
+    for (const { name, html } of pages(outputs.legal)) {
+      const footer = html.slice(html.indexOf('<footer'));
+      assert.deepEqual([...footer.matchAll(/Updated <time datetime="([^"]+)"/g)].map((m) => m[1]), [want], name);
+    }
+    const sitemap = readFileSync(join(outputs.legal, 'sitemap.xml'), 'utf8');
+    const dates = [...sitemap.matchAll(/<lastmod>([^<]+)<\/lastmod>/g)].map((m) => m[1]);
+    assert.deepEqual(dates, dates.map(() => want));
+    assert.equal(dates.length, [...sitemap.matchAll(/<loc>/g)].length);
+  });
+});
+
 describe('page structure', () => {
+  test('the hero has one picture, the video, before the value cards', () => {
+    const html = readFileSync(join(outputs.off, 'index.html'), 'utf8');
+    const top = html.slice(html.indexOf('<main'), html.indexOf('id="value"'));
+    assert.deepEqual([...top.matchAll(/<(video|iframe|figure|img|svg)\b/g)].map((m) => m[1]), ['video']);
+  });
+
   test("the home page's sections match README.md's section ranking table, in order", () => {
     const readme = readFileSync(join(SITE, 'README.md'), 'utf8');
     const table = readme.split('## Section ranking')[1].split('\n## ')[0];

@@ -10,6 +10,7 @@
     DOCS_TITLE,
     INTAKE_URL,
     MCP_URL,
+    SIGN_IN_URL,
     SUPPORT_EMAIL,
     WORKER_NOTE_PRE_RELEASE,
     WORKER_REPO_URL,
@@ -38,7 +39,7 @@
   <section aria-labelledby="setup">
     <h2 id="setup">Set up a project</h2>
     <ol>
-      <li><strong>Sign in</strong> with Google and create your organisation.</li>
+      <li><a class="button secondary small" href={SIGN_IN_URL}>Sign in with Google</a> and create your organisation.</li>
       {#if f.GITHUB_LIVE}
         <li><strong>Connect GitHub.</strong> Install the Defect Drainer GitHub App on the repositories you want fixed. Only those.</li>
       {/if}

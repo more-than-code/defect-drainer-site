@@ -28,7 +28,7 @@
   <g class="seg s2">
     <path d="M562.6 133.7A312 312 0 0 1 711.9 392.4L603.9 395.0A204 204 0 0 0 506.3 225.9Z" />
     <text class="num" x="642" y="247">02</text><text class="name" x="642" y="275">Start</text>
-    <text class="sub" x="642" y="299">ours or yours</text>
+    <text class="sub" x="642" y="299">one agent</text>
   </g>
   <g class="seg s3">
     <path d="M711.9 407.6A312 312 0 0 1 562.6 666.3L506.3 574.1A204 204 0 0 0 603.9 405.0Z" />
@@ -62,7 +62,7 @@
   </g>
   <text class="core-t" x="400" y="410">One list.</text>
   <text class="core-t" x="400" y="442">Shown, not just said.</text>
-  <text class="core-s" x="400" y="474">Your agent or ours,</text>
+  <text class="core-s" x="400" y="474">Every agent,</text>
   <text class="core-s" x="400" y="496">the same rule.</text>
 </svg>
 
