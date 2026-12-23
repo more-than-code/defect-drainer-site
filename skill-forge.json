@@ -2,9 +2,7 @@
   "schemaVersion": 2,
   "extends": [],
   "skills": {
-    "dependencies": {
-      "landing-page": "^0.2.0"
-    },
+    "dependencies": {},
     "shims": [
       "claude-code"
     ]
