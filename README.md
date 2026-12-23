@@ -135,5 +135,6 @@ label): `ffmpeg -ss 39.3 -i static/video/pitch.mp4 -frames:v 1 -q:v 3 static/vid
 ## Updated date
 
 The footer's date and the sitemap's `lastmod` are the last commit that changed `src/routes`,
-`src/lib`, `src/content` or `static` (`src/lib/updated.js`), never the build time. The build
-needs full git history and fails on a shallow clone.
+`src/lib`, `src/content` or `static` (`src/lib/updated.js`), never the build time. Cloudflare
+Pages clones one commit, so the build fetches the rest of the public history first, and fails
+if it can't.
