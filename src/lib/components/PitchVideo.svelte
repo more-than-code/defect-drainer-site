@@ -1,6 +1,7 @@
 <!-- The one-minute pitch video, started by the visitor. No client JavaScript:
      the browser's own controls. The words under it are the voiceover, so the
-     message is there without playing it. -->
+     message is there without playing it. The play button is drawn on the cover,
+     in the centre: a click anywhere on the video starts it. -->
 <section class="pitch" aria-labelledby="video">
   <div class="wrap">
     <h2 id="video">Watch the video <span>1 minute, with sound</span></h2>
@@ -10,11 +11,11 @@
       preload="metadata"
       width="1920"
       height="1080"
-      poster="/video/pitch-poster.jpg"
+      poster="/video/pitch-cover.jpg"
       aria-labelledby="video"
       aria-describedby="pitch-text"
     >
-      <source src="/video/pitch.mp4" type="video/mp4" />
+      <source src="/video/pitch-2.mp4" type="video/mp4" />
       <track kind="captions" src="/video/pitch.vtt" srclang="en" label="English" />
     </video>
     <p class="made-up">Illustrative interface: the shop, bugs and names are made up.</p>
@@ -35,6 +36,10 @@
   .pitch {
     padding: 0 0 56px;
   }
+  /* Narrow enough that the play button is on the first screen of a laptop. */
+  .wrap {
+    max-width: 912px;
+  }
   h2 {
     margin: 0 0 16px;
     font-size: 1.25rem;
@@ -54,6 +59,7 @@
     border: 1px solid var(--border);
     border-radius: var(--radius);
     background: #f5f5f0;
+    cursor: pointer;
   }
   summary {
     width: fit-content;

@@ -48,8 +48,15 @@ export function GET() {
     '',
     '## What happens to a submitted fix',
     '',
-    '- With check commands set on the project and a worker that allows them, Defect Drainer runs the checks again and a separate reviewer reads the fix. Without them the bug shows "Submitted, unverified" and waits for review.',
-    '- A bug closes when the pull request that fixes it is merged, or when those checks and the review pass.',
+    ...(f.WORKER_LIVE
+      ? [
+          '- With check commands set on the project and a worker that allows them, Defect Drainer runs the checks again and a separate reviewer reads the fix. Without them the bug shows "Submitted, unverified" and waits for review.',
+          '- A bug closes when the pull request that fixes it is merged, or when those checks and the review pass.',
+        ]
+      : [
+          '- The bug shows "Submitted, unverified" and waits for review.',
+          '- A bug closes when the pull request that fixes it is merged.',
+        ]),
     '- Defect Drainer checks that a screenshot is there. Whether it shows the right thing is for the person reviewing.',
     ...(f.WORKER_LIVE
       ? ['- Defect Drainer can also run the coding agent for the user, on a machine they own (on your worker).']

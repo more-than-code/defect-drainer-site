@@ -114,6 +114,15 @@ describe('wording', () => {
     }
   });
 
+  test("closing a bug by Defect Drainer's own checks shows only while WORKER_LIVE=1 (25a5)", () => {
+    const own = /or when (Defect Drainer's own|those) checks/;
+    for (const page of ['docs.html', 'llms.txt']) {
+      const read = (/** @type {string} */ dir) => visibleText(readFileSync(join(dir, page), 'utf8')).replace(/\s+/g, ' ');
+      assert.doesNotMatch(read(outputs.off), own, `off: ${page}`);
+      assert.match(read(outputs.on), own, `on: ${page}`);
+    }
+  });
+
   // Claims that were on the page and are not true of what ships (f53y).
   test('no claim that only proven fixes close a bug, or that an agent holds at most 5', () => {
     const hits = builtFiles()
@@ -247,7 +256,7 @@ describe('pitch video', () => {
     assert.match(video, /<video\b[^>]*\bcontrols\b/);
     assert.doesNotMatch(video, /\bautoplay\b/);
     const paths = [...video.matchAll(/(?:src|poster)="([^"]+)"/g)].map((m) => m[1]);
-    assert.deepEqual(paths.sort(), ['/video/pitch-poster.jpg', '/video/pitch.mp4', '/video/pitch.vtt']);
+    assert.deepEqual(paths.sort(), ['/video/pitch-2.mp4', '/video/pitch-cover.jpg', '/video/pitch.vtt']);
     for (const path of paths) assert.ok(existsSync(join(outputs.off, path)), path);
     const spoken = readFileSync(join(SITE, 'static/video/pitch.vtt'), 'utf8')
       .split('\n')
