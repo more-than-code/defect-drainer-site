@@ -59,7 +59,7 @@ the hero, in page order; `pnpm test` compares the built page with this table.
 | Page links, in order | Compare (`/#compare`), Docs (`/docs`) |
 | GitHub | the worker repo, behind `OSS_RELEASE` |
 | Sign in | `https://console.defectdrainer.com/signin` |
-| Exceptions | GitHub links to the worker, because the main product repo is private; the entry stays out until `OSS_RELEASE` is on (the worker has only pre-releases) |
+| Exceptions | GitHub links to the worker, because the main product repo is private; the entry stays out until the worker's first full release, when `OSS_RELEASE` is turned on (Joe's OK, 2026-12-23) |
 
 ## Claims ledger
 
