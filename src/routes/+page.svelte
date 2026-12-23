@@ -137,7 +137,7 @@
       Keep the agent you already use, such as Claude Code. Connect it once, then ask in plain words: "take the next bug
       and fix it", or "report what we just found".
     </p>
-    <div class="flow" role="img" aria-label="You and your testers, and your coding agent, both work with Defect Drainer, which holds the bug list. Fixes go to your GitHub repository, where your team reviews and merges.">
+    <div class="flow" role="img" aria-label="You and your testers, and your coding agent, both work with Defect Drainer, which holds the bug list. Fixes arrive in your GitHub repository.">
       <div class="flow-col" aria-hidden="true">
         <div class="box"><Icon name="people" /><b>You and your testers</b><span>report and review in the browser</span></div>
         <div class="box"><Icon name="agent" /><b>Your coding agent</b><span>takes bugs and hands in fixes</span></div>
@@ -145,7 +145,7 @@
       <span class="arrow" aria-hidden="true"></span>
       <div class="box main" aria-hidden="true"><Icon name="inventory" /><b>Defect Drainer</b><span>one list, who is on each bug, and what each fix looks like</span></div>
       <span class="arrow" aria-hidden="true"></span>
-      <div class="box" aria-hidden="true"><Icon name="ship" /><b>Your GitHub repository</b><span>your team reviews and merges</span></div>
+      <div class="box" aria-hidden="true"><Icon name="ship" /><b>Your GitHub repository</b><span>where the fixes arrive</span></div>
     </div>
     <p class="after"><a class="button secondary" href="/docs#agents">How to connect your agent</a></p>
   </div>
