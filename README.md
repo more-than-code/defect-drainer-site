@@ -136,9 +136,12 @@ player: a guard checks that the captions and that text say the same.
 - The first 1.2 s hold the settled opening frame, so the film never opens empty; the rest of
   the picture and the sound are the approved film's:
   `ffmpeg -i film.mp4 -filter_complex "[0:v]trim=start_frame=36,setpts=PTS-STARTPTS,tpad=start=36:start_mode=clone[v]" -map "[v]" -map 0:a -c:a copy -c:v libx264 -preset slow -crf 16 -tune animation -pix_fmt yuv420p -movflags +faststart static/video/pitch-2.mp4`
-- The cover, `pitch-cover.jpg`, is the film's frame at 39.3 s (the result, with its
-  "Illustrative interface" label), with the card moved 110 px right to make room for the play
-  button drawn in the centre.
+- The cover, `pitch-result.jpg`, is the film's frame at 39.3 s (the result, with its
+  "Illustrative interface" label), with the card moved 110 px right to leave the centre
+  free for the play button.
+- The large play button is CSS over the player (`play.svg`), never part of the cover: a tap on
+  a touch screen doesn't play the video, and Safari and Firefox draw their own. After a change,
+  try a mouse click and a touch tap.
 
 ## Updated date
 

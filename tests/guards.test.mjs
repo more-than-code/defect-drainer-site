@@ -256,7 +256,7 @@ describe('pitch video', () => {
     assert.match(video, /<video\b[^>]*\bcontrols\b/);
     assert.doesNotMatch(video, /\bautoplay\b/);
     const paths = [...video.matchAll(/(?:src|poster)="([^"]+)"/g)].map((m) => m[1]);
-    assert.deepEqual(paths.sort(), ['/video/pitch-2.mp4', '/video/pitch-cover.jpg', '/video/pitch.vtt']);
+    assert.deepEqual(paths.sort(), ['/video/pitch-2.mp4', '/video/pitch-result.jpg', '/video/pitch.vtt']);
     for (const path of paths) assert.ok(existsSync(join(outputs.off, path)), path);
     const spoken = readFileSync(join(SITE, 'static/video/pitch.vtt'), 'utf8')
       .split('\n')

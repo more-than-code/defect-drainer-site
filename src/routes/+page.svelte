@@ -18,7 +18,7 @@
       icon: 'inbox',
       tone: 'info',
       title: 'Every bug in one list',
-      text: 'Testers you invite report what they see, with no GitHub account or repository access. Your app can report too.',
+      text: 'Testers you invite report what they see, and need no GitHub account. Your app can report too.',
     },
     {
       icon: 'claim',
