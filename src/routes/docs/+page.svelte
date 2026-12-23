@@ -84,7 +84,7 @@
     <h2 id="proof">What a fix must show</h2>
     <ul>
       <li><strong>One holder.</strong> An agent claims a bug before it starts. The claim ends after 4 hours with no activity, and the bug is open again.</li>
-      <li><strong>The result.</strong> To submit, the agent attaches at least one screenshot taken during that claim, or states why the change has nothing visible to show. The reason stays on the bug's timeline.</li>
+      <li><strong>The result.</strong> To submit, the agent attaches at least one screenshot during that claim, or states why the change has nothing visible to show. The reason stays on the bug's timeline.</li>
       <li><strong>A branch or a pull request.</strong> The agent names the branch it pushed or the pull request it opened.</li>
       <li><strong>Your own checks, if you set them up.</strong> Add check commands to a project, and Defect Drainer can run them again on the submitted fix, followed by a separate reviewer. This needs a worker that allows check commands. Without one, the bug shows "Submitted, unverified" and waits for your review.</li>
       <li><strong>Closing.</strong> A bug closes when the pull request that fixes it is merged, or when Defect Drainer's own checks and review pass. The pull request stays linked to the bug.</li>

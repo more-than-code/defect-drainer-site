@@ -54,7 +54,6 @@ export function GET() {
     ...(f.WORKER_LIVE
       ? ['- Defect Drainer can also run the coding agent for the user, on a machine they own (on your worker).']
       : [`- ${WORKER_NOTE_PRE_RELEASE}`]),
-    '- Test-account passwords are never stored by Defect Drainer.',
     '',
     '## Filing a defect as an agent or script',
     '',

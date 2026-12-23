@@ -73,8 +73,7 @@ Checked 2026-12-23 against the control plane's `main` (release-2026-12-22).
 | Defect Drainer never merges a pull request | `internal/github` has no merge call |
 | A bug closes on merge, or when its own checks and review pass | `docs/pr-merge-close.md` |
 | The agent acts as the user, in the projects picked, with read, report and work rights | `docs/contracts/mcp-tools-v1.md` §2.3 |
-| Test-account passwords are never stored | `docs/api-error-codes.md` |
-| GitHub: agents that take issues, default checks, up to 10 assignees, who can open issues | GitHub's docs and changelog, read through web search summaries |
+| GitHub: agents that take issues, default checks, one issue given to several agents, Playwright (takes screenshots) on by default, who can open issues | GitHub's docs, blog and changelog, read through web search summaries |
 | Linear: agent as delegate, draft pull requests, optional screenshots, Asks | Linear's docs, read through web search summaries |
 
 ## Privacy and Terms

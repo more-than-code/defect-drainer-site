@@ -12,7 +12,7 @@
       icon: 'camera',
       tone: 'ok',
       title: 'See the fix, not just the word "fixed"',
-      text: 'To hand in a fix, an agent shows a screenshot of the result, or says why there is nothing to see. You start your review with something to look at.',
+      text: 'To hand in a fix, an agent shows a screenshot of the result, or says why there is nothing to see. You have that in front of you when you start your review.',
     },
     {
       icon: 'inbox',
@@ -51,13 +51,13 @@
     {
       topic: 'What does an agent hand in?',
       dd: 'A branch or pull request, with a screenshot of the result or a written reason there is nothing to see. Without one of these, the fix is refused.',
-      github: "A pull request. Copilot's agent runs your tests and GitHub's security checks first, by default.",
+      github: "A pull request. Copilot's agent runs your tests and GitHub's security checks first, by default, and it can take screenshots.",
       linear: "A draft pull request. Linear's agent can test the change and take screenshots.",
     },
     {
       topic: 'Can two agents take the same bug?',
       dd: 'No. One holds it at a time.',
-      github: 'An issue can have up to 10 assignees.',
+      github: 'Yes, if you assign both. You can give one issue to Copilot, Claude and Codex and compare what they do.',
       linear: 'An issue has one responsible person, with an agent added.',
     },
   ];
@@ -69,8 +69,8 @@
   <div class="wrap">
     <h1>Agents say it's fixed. <em>Defect Drainer makes them show you.</em></h1>
     <p class="lede">
-      Put your bugs in one list and let your coding agents work through it. Each fix comes back with the result to look
-      at, so you don't have to take the agent's word for it.
+      Put your bugs in one list and let your coding agents work through it. Each fix comes back with
+      a screenshot of the result, or the reason there is nothing to see.
     </p>
     <div class="actions">
       <a class="button" href={SIGN_IN_URL}>Get started</a>
@@ -159,7 +159,6 @@
     <ul class="limits">
       <li><Icon name="check" /><span><strong>Merging.</strong> Defect Drainer never merges a pull request.</span></li>
       <li><Icon name="check" /><span><strong>Access.</strong> You choose which projects your agent can reach, and whether it can only read or also report and fix.</span></li>
-      <li><Icon name="check" /><span><strong>Passwords.</strong> Defect Drainer never stores the passwords of your test accounts.</span></li>
     </ul>
   </div>
 </section>
@@ -169,7 +168,8 @@
     <h2 id="compare">How it compares with GitHub Issues and Linear</h2>
     <p class="section-lede">
       Both can give a bug to a coding agent. If your team is happy checking each agent's work there, they may be all you
-      need. Defect Drainer is for teams that want every fix to arrive with something to look at.
+      need. Defect Drainer is for teams that want every fix to arrive with a screenshot of the
+      result, or the reason there is nothing to see.
     </p>
     <details class="more">
       <summary>See the comparison, question by question</summary>
@@ -456,7 +456,7 @@
   }
   .limits {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(2, 1fr);
     gap: 20px;
   }
   .limits :global(.icon) {
@@ -521,6 +521,12 @@
   .compare thead .dd-col {
     color: var(--brand-text);
     background: color-mix(in srgb, var(--brand) 14%, var(--card));
+  }
+  @media (max-width: 640px) {
+    /* The phone menu stays open after a tap; keep the heading below it. */
+    #compare {
+      scroll-margin-top: 112px;
+    }
   }
   @media (max-width: 760px) {
     .compare thead {
