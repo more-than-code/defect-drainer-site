@@ -1,9 +1,9 @@
 <!-- The one-minute pitch video, started by the visitor. No client JavaScript:
      the browser's own controls. The words under it are the voiceover, so the
      message is there without playing it. -->
-<section class="pitch" id="video" aria-labelledby="pitch-title">
+<section class="pitch" aria-labelledby="video">
   <div class="wrap">
-    <h2 id="pitch-title">Watch the video <span>1 minute, with sound</span></h2>
+    <h2 id="video">Watch the video <span>1 minute, with sound</span></h2>
     <video
       controls
       playsinline
@@ -11,7 +11,7 @@
       width="1920"
       height="1080"
       poster="/video/pitch-poster.jpg"
-      aria-labelledby="pitch-title"
+      aria-labelledby="video"
       aria-describedby="pitch-text"
     >
       <source src="/video/pitch.mp4" type="video/mp4" />
