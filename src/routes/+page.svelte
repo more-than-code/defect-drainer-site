@@ -30,7 +30,7 @@
       icon: 'merge',
       tone: 'ok',
       title: 'Your team decides what ships',
-      text: 'A fix is offered on GitHub as a pull request: a proposed change that your team can read, then accept or turn down.',
+      text: 'Agents can offer a fix on GitHub as a pull request: a proposed change that your team reads, then accepts or turns down.',
     },
   ];
 
@@ -69,8 +69,8 @@
   <div class="wrap">
     <h1>Agents say it's fixed. <em>Defect Drainer makes them show you.</em></h1>
     <p class="lede">
-      Put your bugs in one list for your coding agents. Each fix comes back with a screenshot of the
-      result, or a note saying why nothing changed on screen.
+      Put your bugs in one list for your coding agents. To hand in a fix, an agent must show a
+      screenshot, or say why nothing changed on screen.
     </p>
     <div class="actions">
       <a class="button" href="/docs#setup">Get started</a>
@@ -192,7 +192,7 @@
           {/each}
         </tbody>
       </table>
-      <p class="note">GitHub and Linear facts are from their own documentation, as of 23 December 2026.</p>
+      <p class="note">GitHub and Linear facts are from their own docs and blogs, as of 23 December 2026.</p>
     </details>
   </div>
 </section>
