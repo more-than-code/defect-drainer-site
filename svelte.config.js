@@ -14,6 +14,8 @@ const config = {
   kit: {
     // Plain HTML and CSS: every route prerendered, no SPA fallback.
     adapter: adapter({ pages: outDir(), assets: outDir(), strict: true }),
+    // Pages serves 404.html at any depth, where a ./_app address finds no stylesheet.
+    paths: { relative: false },
     prerender: {
       // /privacy and /terms have no entries until approved text exists.
       handleUnseenRoutes: 'ignore',
