@@ -10,6 +10,8 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { before, describe, test } from 'node:test';
+import { checkSite } from '@more-than-code/product-kit-site-check';
+import settings from '../site-check.config.mjs';
 import { BUILD, SITE, buildFails, buildVariant, files } from './lib.mjs';
 
 // Real customer, app, project and infra names that must never appear in the
@@ -17,15 +19,7 @@ import { BUILD, SITE, buildFails, buildVariant, files } from './lib.mjs';
 // 2026-11-18 ("Approve as proposed"). Matched case-insensitively as words.
 const FORBIDDEN_NAMES = ['Tutored', 'ttd', 'Deploybot', 'Skill Forge', 'skill-forge', 'pi1', 'pi4'];
 
-// Hosts a built file may link to. Everything else is a third-party URL.
-const SITE_HOSTS = new Set([
-  'defectdrainer.com',
-  'console.defectdrainer.com',
-  'api.defectdrainer.com',
-  'mcp.defectdrainer.com',
-]);
 const WORKER_REPO = 'https://github.com/more-than-code/defect-drainer-worker';
-const XML_NAMESPACES = new Set(['http://www.w3.org/2000/svg', 'http://www.sitemaps.org/schemas/sitemap/0.9']);
 
 // Wording each gate controls. Absent from every file while its flag is off.
 const GATED = {
@@ -151,27 +145,14 @@ describe('wording', () => {
   });
 });
 
-describe('no client JavaScript, no third parties', () => {
-  test('zero <script> tags and no .js files', () => {
-    const hits = builtFiles()
-      .filter((f) => f.rel.endsWith('.js') || /<script\b/i.test(f.text) || /javascript:/i.test(f.text))
-      .map((f) => `${f.variant}: ${f.rel}`);
-    assert.deepEqual(hits, []);
-  });
-
-  test('every URL is ours or the public worker repo', () => {
-    const hits = [];
-    for (const f of builtFiles()) {
-      for (const url of f.text.match(/https?:\/\/[^\s"'<>)`\\]+/g) ?? []) {
-        const clean = url.replace(/[.,;]+$/, '');
-        if (XML_NAMESPACES.has(clean)) continue;
-        if (clean === WORKER_REPO || clean.startsWith(`${WORKER_REPO}/`)) continue;
-        const host = new URL(clean).hostname;
-        if (clean.startsWith('https://') && SITE_HOSTS.has(host)) continue;
-        hits.push(`${f.variant}: ${f.rel}: ${clean}`);
-      }
-    }
-    assert.deepEqual(hits, []);
+// Product Kit's check: no scripts, no address outside site-check.config.mjs, no
+// dead link, link previews, sitemap and robots.txt, on the pages as Pages serves them.
+describe('site-check', () => {
+  test('every build variant passes', () => {
+    const problems = Object.entries(outputs).flatMap(([variant, dir]) =>
+      checkSite(dir, settings).problems.map((problem) => `${variant}: ${problem}`),
+    );
+    assert.deepEqual(problems, []);
   });
 });
 
@@ -270,30 +251,12 @@ describe('pitch video', () => {
 });
 
 describe('machine-readable files', () => {
-  test('robots.txt names the sitemap; llms.txt names the intake address', () => {
-    const dir = outputs.off;
-    assert.match(readFileSync(join(dir, 'robots.txt'), 'utf8'), /^Sitemap: https:\/\/defectdrainer\.com\/sitemap\.xml$/m);
-    assert.match(readFileSync(join(dir, 'llms.txt'), 'utf8'), /https:\/\/api\.defectdrainer\.com\/api\/intake/);
+  test('llms.txt names the intake address', () => {
+    assert.match(readFileSync(join(outputs.off, 'llms.txt'), 'utf8'), /https:\/\/api\.defectdrainer\.com\/api\/intake/);
   });
 
   test('404 is noindex', () => {
     assert.match(readFileSync(join(outputs.off, '404.html'), 'utf8'), /name="robots" content="noindex"/);
-  });
-
-  // Pages serves 404.html at the missing address itself, so ./x breaks one folder deep.
-  test('every address on the 404 page works at any depth', () => {
-    const html = readFileSync(join(outputs.off, '404.html'), 'utf8');
-    const urls = [...html.matchAll(/ (?:href|src)="([^"]*)"/g)].map((m) => m[1]);
-    assert.ok(urls.some((url) => url.endsWith('.css')));
-    assert.deepEqual(urls.filter((url) => !/^(\/|#|https:|mailto:)/.test(url)), []);
-  });
-
-  test('home page has canonical, Open Graph and Twitter tags', () => {
-    const html = readFileSync(join(outputs.off, 'index.html'), 'utf8');
-    assert.match(html, /<link rel="canonical" href="https:\/\/defectdrainer\.com\/"/);
-    assert.match(html, /property="og:image" content="https:\/\/defectdrainer\.com\/og\.png"/);
-    assert.match(html, /name="twitter:card" content="summary_large_image"/);
-    assert.ok(existsSync(join(outputs.off, 'og.png')));
   });
 });
 
@@ -358,16 +321,6 @@ describe('page structure', () => {
     assert.ok(docs.includes('Read https://defectdrainer.com/llms.txt and help me set up Defect Drainer.'));
   });
 
-  test('every link to an anchor on our pages has its target', () => {
-    const dir = outputs.on;
-    for (const { name, html } of pages(dir)) {
-      for (const [, path, id] of html.matchAll(/href="(\/[a-z]*)?#([a-z-]+)"/g)) {
-        const target = !path ? html : readFileSync(join(dir, path === '/' ? 'index.html' : `${path.slice(1)}.html`), 'utf8');
-        assert.ok(target.includes(`id="${id}"`), `${name}: ${path ?? ''}#${id}`);
-      }
-    }
-  });
-
   // Header record: README.md. GitHub is gated by OSS_RELEASE.
   for (const [variant, github] of /** @type {const} */ ([['legal', false], ['launch', true]])) {
     test(`the header on every page (${variant})`, () => {
@@ -383,15 +336,4 @@ describe('page structure', () => {
       }
     });
   }
-
-  test('every page but the 404 carries the link-preview tags', () => {
-    const png = readFileSync(join(outputs.legal, 'og.png'));
-    assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630]);
-    for (const { name, html } of pages(outputs.legal)) {
-      if (name === '404.html') continue;
-      for (const tag of ['og:image" content="https://defectdrainer.com/og.png', 'og:image:alt"', 'og:title"', 'og:url" content="https://defectdrainer.com/', 'twitter:card" content="summary_large_image', 'twitter:image" content="https://defectdrainer.com/og.png', 'name="description"']) {
-        assert.ok(html.includes(tag), `${name}: ${tag}`);
-      }
-    }
-  });
 });

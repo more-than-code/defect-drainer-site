@@ -1,2 +1,5 @@
 allowBuilds:
   esbuild: true
+# Product Kit is not on npm, so pnpm can't read its release age; the lockfile pins its hash.
+minimumReleaseAgeExclude:
+  - '@more-than-code/product-kit-site-check'
