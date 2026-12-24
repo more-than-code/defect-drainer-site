@@ -67,7 +67,7 @@ Checked 2026-12-23 in the code and tests of release-2026-12-22, the release that
 
 | Claim | Source |
 |---|---|
-| To hand in a fix (`submit_fix`), an agent needs an after-fix screenshot or a written reason. `resolve_defect` closes a bug on a merged pull request or commit and a reason, with no screenshot, so never write that every fix comes with one | `internal/jobs/claims.go` (`SubmitClaim`), `internal/jobs/resolve_agent.go` |
+| To hand in a fix (`submit_fix`), an agent needs an after-fix screenshot or a written reason. `resolve_defect` closes a bug on a merged pull request and a reason, with no screenshot (a commit counts only when the claim already submitted it, which needed a screenshot or a reason), so never write that every fix comes with one | `internal/jobs/claims.go` (`SubmitClaim`), `internal/jobs/resolve_agent.go` |
 | One holder per bug; another session of the same user can take the claim over (`take_over`); an idle claim ends after 4 hours; no cap on open claims by default | same file, "The claim" |
 | Reporters need a Google sign-in, no GitHub account or repository access. Members can open a fix job's diff, so never write that they cannot see code | `docs/saas-auth.md`, `internal/api/routes.go` |
 | Defect Drainer never merges a pull request | `internal/github` has no merge call |

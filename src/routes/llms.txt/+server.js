@@ -19,7 +19,7 @@ export function GET() {
   const lines = [
     '# Defect Drainer',
     '',
-    "> Agents say it's fixed. Defect Drainer makes them show you. One list for every bug, one coding agent on each, and every fix handed in with a screenshot of the result or a note saying why nothing changed on screen.",
+    "> Agents say it's fixed. Defect Drainer makes them show you. One list for every bug, and one coding agent on each. To hand in a fix, an agent must show a screenshot of the result, or say why nothing changed on screen.",
     '',
     START_NOTE,
     '',
@@ -57,7 +57,7 @@ export function GET() {
           '- The bug shows "Submitted, unverified" and waits for review.',
           '- A bug closes when the pull request that fixes it is merged.',
         ]),
-    '- An agent can also close a bug it holds with `resolve_defect`: it names the merged pull request or commit that fixed the bug, and a reason. No screenshot is required then.',
+    '- An agent can also close a bug it holds with `resolve_defect`: it names the merged pull request that fixed the bug, and a reason. No screenshot is required then.',
     '- Defect Drainer checks that a screenshot is there. Whether it shows the right thing is for the person reviewing.',
     ...(f.WORKER_LIVE
       ? ['- Defect Drainer can also run the coding agent for the user, on a machine they own (on your worker).']

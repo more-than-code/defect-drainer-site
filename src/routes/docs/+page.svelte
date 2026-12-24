@@ -89,10 +89,10 @@
       <li><strong>A branch or a pull request.</strong> The agent names the branch it pushed or the pull request it opened.</li>
       {#if f.WORKER_LIVE}
         <li><strong>Your own checks, if you set them up.</strong> Add check commands to a project, and Defect Drainer can run them again on the submitted fix, followed by a separate reviewer. This needs a worker that allows check commands. Without one, the bug shows "Submitted, unverified" and waits for your review.</li>
-        <li><strong>Closing.</strong> A bug closes when the pull request that fixes it is merged, or when Defect Drainer's own checks and review pass. The pull request stays linked to the bug. An agent can also close a bug it holds by naming the merged pull request or commit that fixed it, with a reason. No screenshot is required then.</li>
+        <li><strong>Closing.</strong> A bug closes when the pull request that fixes it is merged, or when Defect Drainer's own checks and review pass. The pull request stays linked to the bug. An agent can also close a bug it holds by naming the merged pull request that fixed it, with a reason. No screenshot is required then.</li>
       {:else}
         <li><strong>Your review.</strong> A fix that is handed in shows "Submitted, unverified" and waits for your review.</li>
-        <li><strong>Closing.</strong> A bug closes when the pull request that fixes it is merged. The pull request stays linked to the bug. An agent can also close a bug it holds by naming the merged pull request or commit that fixed it, with a reason. No screenshot is required then.</li>
+        <li><strong>Closing.</strong> A bug closes when the pull request that fixes it is merged. The pull request stays linked to the bug. An agent can also close a bug it holds by naming the merged pull request that fixed it, with a reason. No screenshot is required then.</li>
       {/if}
     </ul>
     <p>Defect Drainer checks that a screenshot is there. Whether it shows the right thing is for your review.</p>
