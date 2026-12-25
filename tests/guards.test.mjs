@@ -280,6 +280,14 @@ describe('machine-readable files', () => {
     assert.match(readFileSync(join(outputs.off, '404.html'), 'utf8'), /name="robots" content="noindex"/);
   });
 
+  // Pages serves 404.html at the missing address itself, so ./x breaks one folder deep.
+  test('every address on the 404 page works at any depth', () => {
+    const html = readFileSync(join(outputs.off, '404.html'), 'utf8');
+    const urls = [...html.matchAll(/ (?:href|src)="([^"]*)"/g)].map((m) => m[1]);
+    assert.ok(urls.some((url) => url.endsWith('.css')));
+    assert.deepEqual(urls.filter((url) => !/^(\/|#|https:|mailto:)/.test(url)), []);
+  });
+
   test('home page has canonical, Open Graph and Twitter tags', () => {
     const html = readFileSync(join(outputs.off, 'index.html'), 'utf8');
     assert.match(html, /<link rel="canonical" href="https:\/\/defectdrainer\.com\/"/);
