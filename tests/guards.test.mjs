@@ -145,7 +145,7 @@ describe('wording', () => {
   });
 });
 
-// Product Kit's check: no scripts, no address outside site-check.config.mjs, no
+// Product Kit's check: no script but the visit counter, no address outside site-check.config.mjs, no
 // dead link, link previews, sitemap and robots.txt, on the pages as Pages serves them.
 describe('site-check', () => {
   test('every build variant passes', () => {
@@ -209,6 +209,11 @@ describe('launch', () => {
     assert.match(readFileSync(join(dir, 'privacy.html'), 'utf8'), /<h1>Privacy Policy<\/h1>/);
     assert.match(readFileSync(join(dir, 'terms.html'), 'utf8'), /<h1>Terms of Service<\/h1>/);
     assert.match(readFileSync(join(dir, 'index.html'), 'utf8'), /href="\/privacy"[\s\S]*href="\/terms"/);
+  });
+
+  test('the privacy page names the visit counter that every page loads', () => {
+    const privacy = visibleText(readFileSync(join(outputs.legal, 'privacy.html'), 'utf8'));
+    assert.equal([...privacy.matchAll(/GoatCounter/g)].length > 0, settings.goatcounter !== undefined);
   });
 
   test('a draft blank in legal text fails the production and LAUNCH builds', () => {
