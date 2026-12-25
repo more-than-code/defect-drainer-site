@@ -3,7 +3,7 @@
 Static landing site. Spec: `docs/hosting-and-landing.md` §4.4 in the control-plane repo
 (this site lived in its `site/` folder until 2026-11-27). SvelteKit 2 with
 `adapter-static`, `prerender = true` and `csr = false`: the output in `build/` is
-plain HTML and CSS with no client JavaScript. `scripts/postbuild.mjs` deletes the
+plain HTML and CSS with no client JavaScript. `site-check prune` (Guards, below) deletes the
 client bundles SvelteKit still emits (they would carry gated wording). There is
 no `_redirects`: the apex serves only the site, and the console lives on
 `console.defectdrainer.com`, reached by the Sign in button (spec H9 as amended
@@ -90,10 +90,15 @@ build (`CF_PAGES_BRANCH=main`) and `LAUNCH=1` fail while any is left
 
 `tests/guards.test.mjs` builds three variants into `.test-out/` (all flags off,
 gates on, launch with placeholder legal fixtures) and checks every file: the
-forbidden-names list, "open source" only about the worker, no `®`, no `<script>`
-or `.js`, no URL outside our hosts and the public worker repo, gated wording, no
-`_redirects` in any build, the legal-page rules, the section order, the header,
-no setup detail on the primary page, and the link-preview tags on every page.
+forbidden-names list, "open source" only about the worker, no `®`, gated wording, no
+`_redirects` in any build, the legal-page rules, the section order, the header, and
+no setup detail on the primary page.
+
+It also runs Product Kit's `site-check` on every variant: no scripts, no address outside
+`site-check.config.mjs`, no link to a page or section that is not built, 404 page addresses
+that work at any depth, link-preview tags on every page, and a sitemap and `robots.txt` that
+match the pages. `pnpm exec site-check` runs it alone on `build/`. It is installed from the
+kit's release; fix or extend it in the kit, never here.
 
 ## Release (Cloudflare Pages)
 
