@@ -9,8 +9,8 @@ importers:
   .:
     devDependencies:
       '@more-than-code/product-kit-site-check':
-        specifier: https://github.com/more-than-code/product-kit/releases/download/site-check/v0.1.0/more-than-code-product-kit-site-check-0.1.0.tgz
-        version: https://github.com/more-than-code/product-kit/releases/download/site-check/v0.1.0/more-than-code-product-kit-site-check-0.1.0.tgz
+        specifier: https://github.com/more-than-code/product-kit/releases/download/site-check/v0.2.0/more-than-code-product-kit-site-check-0.2.0.tgz
+        version: https://github.com/more-than-code/product-kit/releases/download/site-check/v0.2.0/more-than-code-product-kit-site-check-0.2.0.tgz
       '@sveltejs/adapter-static':
         specifier: 3.0.10
         version: 3.0.10(@sveltejs/kit@2.70.3(@sveltejs/vite-plugin-svelte@6.2.4(svelte@5.57.2)(vite@7.3.7(@types/node@26.6.5)(jiti@2.7.0)(lightningcss@1.32.0)))(svelte@5.57.2)(typescript@5.9.3)(vite@7.3.7(@types/node@26.6.5)(jiti@2.7.0)(lightningcss@1.32.0)))
@@ -210,9 +210,9 @@ packages:
   '@jridgewell/trace-mapping@0.3.31':
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
 
-  '@more-than-code/product-kit-site-check@https://github.com/more-than-code/product-kit/releases/download/site-check/v0.1.0/more-than-code-product-kit-site-check-0.1.0.tgz':
-    resolution: {integrity: sha512-TFNQJCTZ9J+XpglEISsWwScwKnj6BK+TUlDOpaUNG2rBT1gy3lQFdS6dEMg/l60sH7lvxg3Z5MTQWEDZh7SZqw==, tarball: https://github.com/more-than-code/product-kit/releases/download/site-check/v0.1.0/more-than-code-product-kit-site-check-0.1.0.tgz}
-    version: 0.1.0
+  '@more-than-code/product-kit-site-check@https://github.com/more-than-code/product-kit/releases/download/site-check/v0.2.0/more-than-code-product-kit-site-check-0.2.0.tgz':
+    resolution: {integrity: sha512-bhCCvgCWkT9Yhb6blXlt03ZepTOUUwzfcjFtucCsCkG6ykvGOpeevMpfUKTMRiIJx1i00z+qx1U29WDvUQPFuA==, tarball: https://github.com/more-than-code/product-kit/releases/download/site-check/v0.2.0/more-than-code-product-kit-site-check-0.2.0.tgz}
+    version: 0.2.0
     engines: {node: '>=22'}
     hasBin: true
 
@@ -806,7 +806,7 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.2
       '@jridgewell/sourcemap-codec': 1.6.0
 
-  '@more-than-code/product-kit-site-check@https://github.com/more-than-code/product-kit/releases/download/site-check/v0.1.0/more-than-code-product-kit-site-check-0.1.0.tgz': {}
+  '@more-than-code/product-kit-site-check@https://github.com/more-than-code/product-kit/releases/download/site-check/v0.2.0/more-than-code-product-kit-site-check-0.2.0.tgz': {}
 
   '@polka/url@1.0.0-next.29': {}
 

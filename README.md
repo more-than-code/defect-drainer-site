@@ -3,8 +3,9 @@
 Static landing site. Spec: `docs/hosting-and-landing.md` §4.4 in the control-plane repo
 (this site lived in its `site/` folder until 2026-11-27). SvelteKit 2 with
 `adapter-static`, `prerender = true` and `csr = false`: the output in `build/` is
-plain HTML and CSS with no client JavaScript. `site-check prune` (Guards, below) deletes the
-client bundles SvelteKit still emits (they would carry gated wording). There is
+plain HTML and CSS with no client JavaScript of our own. `site-check prune` (Guards, below) deletes the
+client bundles SvelteKit still emits (they would carry gated wording), and `site-check count` adds the
+one script the pages load, the visit counter (Visit counting, below). There is
 no `_redirects`: the apex serves only the site, and the console lives on
 `console.defectdrainer.com`, reached by the Sign in button (spec H9 as amended
 2026-11-19).
@@ -94,11 +95,20 @@ forbidden-names list, "open source" only about the worker, no `®`, gated wordin
 `_redirects` in any build, the legal-page rules, the section order, the header, and
 no setup detail on the primary page.
 
-It also runs Product Kit's `site-check` on every variant: no scripts, no address outside
+It also runs Product Kit's `site-check` on every variant: no script but the visit counter, no address outside
 `site-check.config.mjs`, no link to a page or section that is not built, 404 page addresses
 that work at any depth, link-preview tags on every page, and a sitemap and `robots.txt` that
 match the pages. `pnpm exec site-check` runs it alone on `build/`. It is installed from the
 kit's release; fix or extend it in the kit, never here.
+
+## Visit counting
+
+GoatCounter counts page visits at `defectdrainer.goatcounter.com`. The code is `goatcounter` in
+`site-check.config.mjs`; `pnpm build` puts the kit's pinned script on every page and `404.html`, and
+`pnpm test` fails when a page lacks it. Cloudflare Web Analytics also counts: Cloudflare adds its
+script when it serves a page, so it is not in the build and the guards can't see it. When either
+changes, change "Visitor statistics" and "Who we share data with" in `src/content/privacy.html` in
+the same PR.
 
 ## Release (Cloudflare Pages)
 
