@@ -1,311 +1,184 @@
 <script>
-  // Every claim maps to shipped behaviour (brief Appendix A). Gated wording is
-  // behind a build flag and absent from the HTML while the flag is off:
-  //   WORKER_LIVE  "on your worker" wording, How it works "Add a worker"
-  //   GITHUB_LIVE  How it works "connect GitHub"
-  //   OSS_RELEASE  the Open source section
-  import {
-    DESCRIPTION,
-    START_NOTE,
-    START_NOTE_PRE_WORKER,
-    SIGN_IN_URL,
-    SITE_ORIGIN,
-    SUPPORT_EMAIL,
-    TITLE,
-    WORKER_REPO_URL,
-  } from '$lib/site.js';
+  // The primary page: what a team gets. Setup, protocol and how-it-is-built
+  // detail lives on /docs. Section order and weight: README.md, "Section
+  // ranking". Claims and their sources: README.md, "Claims ledger".
+  import { DESCRIPTION, SUPPORT_EMAIL, TITLE } from '$lib/site.js';
+  import Head from '$lib/components/Head.svelte';
   import Icon from '$lib/components/Icon.svelte';
-  import LoopRing from '$lib/components/LoopRing.svelte';
+  import PitchVideo from '$lib/components/PitchVideo.svelte';
 
-  let { data } = $props();
-  const f = $derived(data.flags);
+  const values = [
+    {
+      icon: 'camera',
+      tone: 'ok',
+      title: 'See the fix, not just the word "fixed"',
+      text: 'Look at a screenshot of the result before you read any code. If nothing changed on screen, the agent says why.',
+    },
+    {
+      icon: 'inbox',
+      tone: 'info',
+      title: 'Every bug in one list',
+      text: 'Testers you invite report what they see, and need no GitHub account. Your app can report too.',
+    },
+    {
+      icon: 'claim',
+      tone: 'warn',
+      title: 'No work done twice',
+      text: 'While one agent works on a bug, others are turned away and can take the next one.',
+    },
+    {
+      icon: 'merge',
+      tone: 'ok',
+      title: 'Your team decides what ships',
+      text: 'Agents can offer a fix on GitHub as a pull request: a proposed change that your team reads, then accepts or turns down.',
+    },
+  ];
 
-  const steps = $derived(
-    [
-      f.GITHUB_LIVE
-        ? {
-            title: 'Sign in and connect GitHub',
-            text: 'Install the Defect Drainer GitHub App on the repositories you want fixed. Only those.',
-          }
-        : { title: 'Sign in', text: 'Sign in with Google and create your organisation.' },
-      f.WORKER_LIVE && {
-        title: 'Add a worker',
-        text: 'Install the worker on a machine you own and sign in your coding agent there. Your code is checked out on that machine.',
-      },
-      {
-        title: 'Report, batch, review',
-        text: 'File bugs, start a batch, and review each verified fix before you open its pull request.',
-      },
-    ].filter((s) => !!s),
-  );
-
-  // DD vs GitHub (lh0w). DD facts are checked against the control plane's dev
-  // branch on 2026-11-27; GitHub facts against GitHub's own docs. No URLs:
-  // the guards allow only our hosts. Columns: Defect Drainer, GitHub Issues
-  // (with issue forms and Projects), the Copilot coding agent (with Actions).
-  /** @type {{ topic: string, dd: string, issues: string, agent: string }[]} */
-  const compare = $derived(
-    [
-      {
-        topic: 'Who can report on a private repo',
-        dd: 'Anyone you invite to your organisation, signed in with Google. No GitHub account and no access to the repository.',
-        issues: 'Only people with read access to the repository, which also lets them read the code. Issue forms shape a report but don\'t widen who can file one.',
-        agent: 'Works from issues that are already filed.',
-      },
-      {
-        topic: 'Reports from your app and tools',
-        dd: 'An intake API with a token that can only file defects, up to 12 screenshots each. A retry with the same key never files twice.',
-        issues: 'The REST API, with a token that has access to the repository.',
-        agent: '-',
-      },
-      {
-        topic: 'Who fixes it',
-        dd: 'Your coding agent: Claude Code or Grok run by Defect Drainer, or any agent that connects over MCP and claims the defect.',
-        issues: 'The person you assign.',
-        agent: 'The coding agent you assign the issue to.',
-      },
-      {
-        topic: 'Where the code is checked out',
-        dd: 'On a machine you own, through the Defect Drainer worker: a seccomp filter and per-job CPU and memory limits around each job. An MCP agent works in its own checkout.',
-        issues: 'Wherever the person works.',
-        agent: 'In a GitHub Actions environment, on GitHub\'s runners unless you set up your own.',
-      },
-      {
-        topic: 'Many agents on one backlog',
-        dd: 'A claim gives one holder per defect, at most 5 open claims each, and lapses after 4 hours without progress. Progress notes go on the defect\'s timeline.',
-        issues: 'Assignees and comments. Nothing stops two people or agents working the same issue.',
-        agent: 'One agent session and pull request per assigned issue.',
-      },
-      {
-        topic: 'Proof of the fix',
-        dd: 'An after-fix screenshot from this claim, or a stated reason when nothing is visible. Your check commands re-run, and an independent reviewer\'s critical or high finding blocks it.',
-        issues: 'Whatever someone attaches to a comment.',
-        agent: 'The agent can run your tests. You review its pull request.',
-      },
-      {
-        topic: 'What closes it',
-        dd: 'Defect Drainer resolves a defect once it checks on GitHub that the merged pull request is the claim\'s fix. Closing without proof is allowed and recorded as unproven.',
-        issues: 'Anyone with triage access, or a merged pull request that says "Fixes #123".',
-        agent: 'Merging its pull request closes the issue, as with any pull request.',
-      },
-      {
-        topic: 'Where the fix lands',
-        dd: 'A normal GitHub pull request. A fix Defect Drainer runs is pushed only when you click Create PR.',
-        issues: 'A pull request.',
-        agent: 'A pull request opened by the agent.',
-      },
-      f.OSS_RELEASE && {
-        topic: 'Code you can read',
-        dd: 'The worker is open source (Apache-2.0). Read what it does and build it yourself.',
-        issues: 'A hosted service.',
-        agent: 'A hosted service.',
-      },
-    ].filter((r) => !!r),
-  );
+  // GitHub and Linear facts: their own docs, checked 2026-12-23 (README.md).
+  const compare = [
+    {
+      topic: 'Who can report a bug?',
+      dd: 'Anyone you invite, with a Google sign-in. No GitHub account and no access to the repository.',
+      github: 'On a private repository, people who have access to that repository.',
+      linear: 'Your workspace members. People without an account can send requests by Slack, email or web form, depending on your plan.',
+    },
+    {
+      topic: 'Who can fix it?',
+      dd: 'Your own coding agent, connected to Defect Drainer.',
+      github: 'The people you assign, or an agent such as Copilot, Claude or Codex.',
+      linear: 'The person you assign, with an agent added to help.',
+    },
+    {
+      topic: 'What does an agent hand in?',
+      dd: 'A branch or pull request, with a screenshot or a note saying why there is none. Without either, the fix is refused.',
+      github: "A pull request. Copilot's agent runs your tests and GitHub's security checks first, by default, and it can take screenshots.",
+      linear: "A draft pull request. Linear's agent can test the change and take screenshots.",
+    },
+    {
+      topic: 'Can two agents take the same bug?',
+      dd: 'No. One holds it at a time.',
+      github: 'Yes, if you assign both. You can give one issue to Copilot, Claude and Codex and compare what they do.',
+      linear: 'An issue has one responsible person, with an agent added.',
+    },
+  ];
 </script>
 
-<svelte:head>
-  <title>{TITLE}</title>
-  <meta name="description" content={DESCRIPTION} />
-  <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="Defect Drainer" />
-  <meta property="og:title" content={TITLE} />
-  <meta property="og:description" content={DESCRIPTION} />
-  <meta property="og:url" content="{SITE_ORIGIN}/" />
-  <meta property="og:image" content="{SITE_ORIGIN}/og.png" />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="Report, Inventory, Fix, Prove, Ship: the Defect Drainer loop." />
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content={TITLE} />
-  <meta name="twitter:description" content={DESCRIPTION} />
-  <meta name="twitter:image" content="{SITE_ORIGIN}/og.png" />
-</svelte:head>
+<Head title={TITLE} description={DESCRIPTION} />
 
 <section class="hero">
-  <div class="wrap hero-grid">
-    <div>
-      <h1>Your bug backlog, fixed by agents and proven before you review.</h1>
-      <p class="lede">
-        Anyone can report a bug. A coding agent fixes it. Defect Drainer checks the fix itself, so your team only
-        reviews fixes that already pass.
-      </p>
-      <div class="actions">
-        <a class="button" href={SIGN_IN_URL}>Get started</a>
-        <a class="button secondary" href="#action">See it in action</a>
-      </div>
-      <p class="note">{f.WORKER_LIVE ? START_NOTE : START_NOTE_PRE_WORKER}</p>
-    </div>
-    <div class="hero-art"><LoopRing /></div>
-  </div>
-</section>
-
-<section class="band" aria-labelledby="value-title">
   <div class="wrap">
-    <h2 id="value-title">Less time on bugs, more on your product</h2>
-    <div class="values">
-      <article class="value">
-        <div class="mini" aria-hidden="true">
-          <div class="mini-col">
-            <span class="chip info"><Icon name="people" size={16} /> Tester</span>
-            <span class="chip info"><Icon name="inbox" size={16} /> Your app</span>
-            <span class="chip info"><Icon name="agent" size={16} /> Agent</span>
-          </div>
-          <span class="arrow"></span>
-          <span class="chip strong info"><Icon name="inventory" size={16} /> One list</span>
-        </div>
-        <h3>Bugs from anyone</h3>
-        <p>Testers and customers report without GitHub access. Your app and agents file bugs too.</p>
-      </article>
-      <article class="value">
-        <div class="mini" aria-hidden="true">
-          <div class="mini-col">
-            <span class="chip warn"><Icon name="agent" size={16} /> Our agent</span>
-            <span class="chip warn"><Icon name="plug" size={16} /> Your agent</span>
-          </div>
-          <span class="arrow"></span>
-          <span class="chip strong warn"><Icon name="fix" size={16} /> Fix branch</span>
-        </div>
-        <h3>Fixing is the agent's job</h3>
-        <p>Our coding agent or yours takes each bug in its own branch. No two agents work the same bug.</p>
-      </article>
-      <article class="value">
-        <div class="mini" aria-hidden="true">
-          <div class="mini-col">
-            <span class="chip ok"><Icon name="check" size={16} /> Your checks</span>
-            <span class="chip ok"><Icon name="check" size={16} /> Reviewer</span>
-            <span class="chip ok"><Icon name="check" size={16} /> Evidence</span>
-          </div>
-          <span class="arrow"></span>
-          <span class="chip strong ok"><Icon name="ship" size={16} /> Your PR</span>
-        </div>
-        <h3>You review only proven fixes</h3>
-        <p>Defect Drainer re-runs your checks and an independent reviewer. A fix that fails is held, with the reason.</p>
-      </article>
+    <h1>Agents say it's fixed. <em>Defect Drainer makes them show you.</em></h1>
+    <p class="lede">
+      Put your bugs in one list for your coding agents. To hand in a fix, an agent must show a
+      screenshot, or say why nothing changed on screen.
+    </p>
+    <div class="actions">
+      <a class="button" href="/docs#setup">Get started</a>
+      <span class="note">Free during early access</span>
     </div>
   </div>
 </section>
 
-<section id="action" aria-labelledby="action-title">
+<PitchVideo />
+
+<section class="band" aria-labelledby="value">
+  <div class="wrap">
+    <h2 id="value">What your team gets</h2>
+    <ul class="cards">
+      {#each values as v (v.title)}
+        <li class="card">
+          <span class="card-icon {v.tone}"><Icon name={v.icon} /></span>
+          <h3>{v.title}</h3>
+          <p>{v.text}</p>
+        </li>
+      {/each}
+    </ul>
+  </div>
+</section>
+
+<section aria-labelledby="how-it-works">
   <div class="wrap example-grid">
     <div>
-      <h2 id="action-title">See it in action</h2>
-      <p class="section-lede">One bug in a made-up shop app, from report to merge.</p>
+      <h2 id="how-it-works">What happens to a bug</h2>
       <ol class="walk">
-        <li><span class="walk-icon info"><Icon name="camera" size={18} /></span><span><strong>A tester reports it</strong> with a screenshot: the cart total shows NaN.</span></li>
-        <li><span class="walk-icon warn"><Icon name="fix" size={18} /></span><span><strong>An agent fixes it</strong> in its own branch.</span></li>
-        <li><span class="walk-icon ok"><Icon name="prove" size={18} /></span><span><strong>Defect Drainer proves it:</strong> your checks re-run, a separate reviewer, an after-fix screenshot.</span></li>
-        <li><span class="walk-icon ok"><Icon name="ship" size={18} /></span><span><strong>You open the pull request</strong> and merge it. The bug closes.</span></li>
+        <li><span class="walk-icon info"><Icon name="report" size={18} /></span><span><strong>Someone reports it</strong> in plain words, with a screenshot.</span></li>
+        <li><span class="walk-icon warn"><Icon name="agent" size={18} /></span><span><strong>One agent takes it</strong> and works on a fix.</span></li>
+        <li><span class="walk-icon ok"><Icon name="camera" size={18} /></span><span><strong>The agent shows the result.</strong> The word "fixed" on its own is refused.</span></li>
+        <li><span class="walk-icon ok"><Icon name="merge" size={18} /></span><span><strong>The bug closes when the fix is merged,</strong> with a link to its pull request.</span></li>
       </ol>
     </div>
     <figure class="example-art">
-      <div class="window example">
-        <div class="window-bar" aria-hidden="true"><i></i><i></i><i></i><span>BATCH-0031 · acme-shop</span></div>
-      <div class="defect">
-        <span class="tag">DEF-0142</span> <span class="status danger">high</span>
-        <h3>Cart total shows NaN after removing the last coupon</h3>
-        <p>Reported from the console with one screenshot. Steps: add 2 items, apply SAVE10, remove it.</p>
+      <div class="window">
+        <div class="defect">
+          <span class="status danger">High</span>
+          <h3>Cart total shows NaN after removing a coupon</h3>
+          <p>Reported by a tester, with a screenshot</p>
+        </div>
+        <ol class="talk">
+          <li class="from-agent"><span class="who">Coding agent</span><p>Fixed.</p></li>
+          <li class="from-dd"><span class="who">Defect Drainer</span><p><span class="status warn">Not accepted</span> Show the result first.</p></li>
+          <li class="from-agent">
+            <span class="who">Coding agent</span>
+            <div class="shot">
+              <span>2 items <b>$42.00</b></span><span>Coupon removed <b>$0.00</b></span><span class="total">Total <b>$42.00</b></span>
+            </div>
+          </li>
+          <li class="from-dd"><span class="who">Defect Drainer</span><p><span class="status ok">Handed in</span> Ready for you to review.</p></li>
+        </ol>
       </div>
-      <ul class="gates">
-        <li>
-          <span><strong>Baseline recorded.</strong> Your checks ran before the change: 1 failing test reproduced the bug.</span>
-          <span class="status ok">pass</span>
-        </li>
-        <li>
-          <span><strong>Agent run.</strong> Claude Code{#if f.WORKER_LIVE}&nbsp;on your worker{/if} · 2 iterations · 3 files changed.</span>
-          <span class="status info">done</span>
-        </li>
-        <li>
-          <span><strong>Your checks re-run by Defect Drainer.</strong> <code>pnpm test</code> · <code>pnpm check</code> · 412 passed.</span>
-          <span class="status ok">pass</span>
-        </li>
-        <li>
-          <span><strong>Fix evidence.</strong> After-screenshot shows the correct total.</span>
-          <span class="status ok">attached</span>
-        </li>
-        <li>
-          <span><strong>Independent review.</strong> A separate read-only run, one lens at a time. A critical or high finding blocks the fix.</span>
-          <span class="status ok">0 blocking</span>
-        </li>
-      </ul>
-      <p class="branch">Branch <code>defect-drainer/BATCH-0031</code> · not pushed until you click Create PR.</p>
-      </div>
-      <figcaption class="illustrative">Illustrative interface, made-up shop app.</figcaption>
+      <figcaption>Illustrative interface, made-up shop app.</figcaption>
     </figure>
   </div>
 </section>
 
-<section class="band" id="cases" aria-labelledby="cases-title">
+<section class="band" aria-labelledby="agents">
   <div class="wrap">
-    <h2 id="cases-title">Use cases</h2>
-    <div class="cases">
-      <article class="case">
-        <span class="case-icon info"><Icon name="people" /></span>
-        <h3>QA finds it, an agent fixes it</h3>
-        <p>Your testers file what they see, in plain words, with screenshots. Pick a batch, and each verified fix waits for you as a branch ready for a pull request.</p>
-      </article>
-      <article class="case">
-        <span class="case-icon warn"><Icon name="agent" /></span>
-        <h3>Your own agent works the backlog</h3>
-        <p>Connect Claude Code or any MCP agent. It claims a bug, fixes it and submits its branch. Its fix passes the same checks as ours.</p>
-      </article>
-      <article class="case">
-        <span class="case-icon ok"><Icon name="inbox" /></span>
-        <h3>Feedback from your live app</h3>
-        <p>Your app sends user reports and screenshots to the intake API. They land in the same list, ready to fix.</p>
-      </article>
+    <h2 id="agents">Use it from your coding agent</h2>
+    <p class="section-lede">
+      Keep the agent you already use, such as Claude Code. Connect it once, then ask in plain words: "take the next bug
+      and fix it", or "report what we just found".
+    </p>
+    <div class="flow" role="img" aria-label="You and your testers, and your coding agent, both work with Defect Drainer, which holds the bug list. Fixes arrive in your GitHub repository.">
+      <div class="flow-col" aria-hidden="true">
+        <div class="box"><Icon name="people" /><b>You and your testers</b><span>report and review in the browser</span></div>
+        <div class="box"><Icon name="agent" /><b>Your coding agent</b><span>takes bugs and hands in fixes</span></div>
+      </div>
+      <span class="arrow" aria-hidden="true"></span>
+      <div class="box main" aria-hidden="true"><Icon name="inventory" /><b>Defect Drainer</b><span>one list, who is on each bug, and what each fix looks like</span></div>
+      <span class="arrow" aria-hidden="true"></span>
+      <div class="box" aria-hidden="true"><Icon name="ship" /><b>Your GitHub repository</b><span>where the fixes arrive</span></div>
     </div>
+    <p class="after"><a class="button secondary" href="/docs#agents">How to connect your agent</a></p>
   </div>
 </section>
 
-<section id="how-it-works" aria-labelledby="how-title">
+<section aria-labelledby="safety">
   <div class="wrap">
-    <h2 id="how-title">How it's built</h2>
-    <div class="parts">
-      <article class="part">
-        <span class="case-icon info"><Icon name="inventory" /></span>
-        <h3>Console</h3>
-        <p>The bug list for each project, batches, test plans and review. Sign in with Google.</p>
-      </article>
-      <article class="part">
-        <span class="case-icon warn"><Icon name="plug" /></span>
-        <h3>MCP server</h3>
-        <p>Any agent can report, claim, post progress, attach evidence and submit a fix.</p>
-      </article>
-      <article class="part">
-        <span class="case-icon ok"><Icon name="server" /></span>
-        <h3>Worker</h3>
-        <p>{#if f.WORKER_LIVE}Runs the coding agent on your own worker, in a sandbox with per-job limits.{:else}Runs the coding agent in a sandbox on a machine you own. Arrives with its first release.{/if}</p>
-      </article>
-      <article class="part">
-        <span class="case-icon ok"><Icon name="prove" /></span>
-        <h3>Verification</h3>
-        <p>Your check commands, an independent reviewer and fix evidence, run by Defect Drainer itself.</p>
-      </article>
-    </div>
-    <p class="limits"><Icon name="claim" size={18} /> Defect Drainer's agent can't merge, and nothing is pushed until you click Create PR. Test-account passwords are never stored.</p>
-  </div>
-</section>
-
-<section class="band" id="github" aria-labelledby="github-title">
-  <div class="wrap">
-    <h2 id="github-title">Keep GitHub Issues. Add the fixing.</h2>
-    <ul class="gh-points">
-      <li><Icon name="people" /><span><strong>Reporters don't need the repo.</strong> Invite testers and customers with a Google sign-in.</span></li>
-      <li><Icon name="claim" /><span><strong>Many agents, no collisions.</strong> One claim per bug, visible to everyone.</span></li>
-      <li><Icon name="merge" /><span><strong>Closed means fixed.</strong> A bug closes only when its proven fix is merged.</span></li>
+    <h2 id="safety">What stays under your control</h2>
+    <ul class="limits">
+      <li><Icon name="check" /><span><strong>Merging.</strong> Defect Drainer never merges a pull request.</span></li>
+      <li><Icon name="check" /><span><strong>Access.</strong> You choose which projects your agent can reach, and whether it can only read or also report and fix.</span></li>
     </ul>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="compare">
+  <div class="wrap">
+    <h2 id="compare">How it compares with GitHub Issues and Linear</h2>
+    <p class="section-lede">
+      Both can give a bug to a coding agent, and may be all you need. Defect Drainer is for teams that don't accept a
+      fix on the agent's word alone.
+    </p>
     <details class="more">
-      <summary>Full comparison with GitHub Issues and the Copilot coding agent</summary>
-    <div class="compare-scroll">
+      <summary>See the comparison, question by question</summary>
       <table class="compare">
-        <caption class="visually-hidden">Defect Drainer compared with GitHub Issues and the Copilot coding agent</caption>
+        <caption class="visually-hidden">Defect Drainer compared with GitHub Issues and Linear</caption>
         <thead>
           <tr>
-            <th scope="col"><span class="visually-hidden">Topic</span></th>
+            <th scope="col">Question</th>
             <th scope="col" class="dd-col">Defect Drainer</th>
-            <th scope="col">GitHub Issues, issue forms, Projects</th>
-            <th scope="col">Copilot coding agent, Actions</th>
+            <th scope="col">GitHub Issues</th>
+            <th scope="col">Linear</th>
           </tr>
         </thead>
         <tbody>
@@ -313,48 +186,26 @@
             <tr>
               <th scope="row">{row.topic}</th>
               <td class="dd-col" data-label="Defect Drainer">{row.dd}</td>
-              <td data-label="GitHub Issues">{row.issues}</td>
-              <td data-label="Copilot coding agent">{row.agent}</td>
+              <td data-label="GitHub Issues">{row.github}</td>
+              <td data-label="Linear">{row.linear}</td>
             </tr>
           {/each}
         </tbody>
       </table>
-    </div>
-    <p class="note">
-      <strong>Planned, not built yet:</strong> two-way sync with GitHub Issues, so your issues and Defect Drainer's
-      defects stay in step. GitHub facts as of November 2026, from GitHub's documentation.
-    </p>
+      <p class="note">GitHub and Linear facts are from their own docs and blogs, as of 23 December 2026.</p>
     </details>
   </div>
 </section>
 
-{#if f.OSS_RELEASE}
-  <section class="band" aria-labelledby="oss-title">
-    <div class="wrap">
-      <h2 id="oss-title">The worker is open source</h2>
-      <p class="section-lede">
-        The worker that runs on your machine is open source under Apache-2.0. Read exactly what it does with your
-        code and what it sends to Defect Drainer, and build it yourself if you prefer.
-      </p>
-      <pre class="code"><code>git clone {WORKER_REPO_URL}
-cd defect-drainer-worker
-go build ./cmd/dd-worker</code></pre>
-      <p><a class="tap" href={WORKER_REPO_URL}>The worker on GitHub</a></p>
-    </div>
-  </section>
-{/if}
-
-<section aria-labelledby="start-title">
+<section aria-labelledby="start">
   <div class="wrap">
     <div class="cta">
-      <h2 id="start-title">Drain your first bug</h2>
-      <ol class="start-steps">
-        {#each steps as step (step.title)}
-          <li><strong>{step.title}.</strong> {step.text}</li>
-        {/each}
-      </ol>
-      <a class="button" href={SIGN_IN_URL}>Get started</a>
-      <p class="email">Questions? <a href="mailto:{SUPPORT_EMAIL}">{SUPPORT_EMAIL}</a></p>
+      <h2 id="start">Start with one bug</h2>
+      <p>Report one bug, connect your agent, and see what it hands back.</p>
+      <div class="actions">
+        <a class="button" href="/docs#setup">Get started</a>
+      </div>
+      <p class="note">Questions? <a class="tap" href="mailto:{SUPPORT_EMAIL}">{SUPPORT_EMAIL}</a></p>
     </div>
   </div>
 </section>
@@ -367,10 +218,16 @@ go build ./cmd/dd-worker</code></pre>
     background: var(--bg-soft);
   }
   h1 {
-    margin: 0 0 16px;
-    font-size: clamp(2.1rem, 7vw, 3.6rem);
+    margin: 0 auto 16px;
+    font-size: clamp(2.1rem, 6vw, 3.4rem);
     line-height: 1.1;
     letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  h1 em {
+    display: block;
+    color: var(--brand-text);
+    font-style: normal;
   }
   h2 {
     margin: 0 0 20px;
@@ -385,9 +242,11 @@ go build ./cmd/dd-worker</code></pre>
   p {
     margin: 0 0 12px;
   }
-  code {
-    font-family: var(--mono);
-    font-size: 0.88em;
+  ul,
+  ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
   .visually-hidden {
     position: absolute;
@@ -398,38 +257,12 @@ go build ./cmd/dd-worker</code></pre>
     white-space: nowrap;
   }
   .hero {
-    padding: 56px 0 40px;
-  }
-  .hero h1 {
-    font-size: clamp(2rem, 4.2vw, 2.9rem);
-    line-height: 1.12;
-  }
-  .hero-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
-    gap: 40px;
-    align-items: center;
-  }
-  .hero-art {
-    width: 100%;
-    max-width: 440px;
-    justify-self: center;
-  }
-  @media (max-width: 860px) {
-    .hero-grid {
-      grid-template-columns: 1fr;
-      gap: 24px;
-    }
-  }
-  .illustrative {
-    color: var(--muted);
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
+    padding: 40px 0 20px;
+    text-align: center;
   }
   .lede {
-    max-width: 44rem;
+    max-width: 42rem;
+    margin: 0 auto;
     color: var(--muted);
     font-size: 1.15rem;
   }
@@ -440,54 +273,210 @@ go build ./cmd/dd-worker</code></pre>
   .actions {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
     gap: 12px;
     margin: 24px 0 12px;
   }
   .note {
+    margin: 0;
     color: var(--muted);
     font-size: 0.95rem;
   }
-  .example {
-    font-size: 0.92rem;
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+  }
+  .card {
+    padding: 24px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--card);
+  }
+  .card p {
+    margin: 0;
+    color: var(--muted);
+  }
+  .card-icon,
+  .walk-icon {
+    display: inline-flex;
+    flex: none;
+    padding: 8px;
+    border-radius: 10px;
+    color: var(--tone);
+    background: color-mix(in srgb, var(--tone) 14%, var(--card));
+  }
+  .card-icon {
+    margin-bottom: 12px;
+  }
+  .example-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 48px;
+    align-items: center;
+  }
+  .walk {
+    display: grid;
+    gap: 18px;
+  }
+  .walk li,
+  .limits li {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .example-art {
+    margin: 0;
+  }
+  figcaption {
+    margin-top: 10px;
+    color: var(--muted);
+    font-size: 0.8rem;
+    text-align: center;
+  }
+  .window {
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--card);
+    box-shadow: 0 18px 40px -24px rgb(10 40 30 / 0.35);
+    overflow: hidden;
   }
   .defect {
     padding: 16px;
     border-bottom: 1px solid var(--border);
   }
+  .defect h3 {
+    margin: 8px 0 4px;
+  }
   .defect p {
     margin: 0;
     color: var(--muted);
+    font-size: 0.9rem;
   }
-  .tag {
+  .talk {
+    display: grid;
+    gap: 12px;
+    padding: 16px;
+    background: var(--bg-soft);
+  }
+  .talk li {
+    max-width: 85%;
+  }
+  .talk .from-dd {
+    justify-self: end;
+    text-align: right;
+  }
+  .who {
+    display: block;
+    margin-bottom: 2px;
+    color: var(--muted);
+    font-size: 0.78rem;
+  }
+  .talk p,
+  .shot {
     display: inline-block;
-    margin-bottom: 6px;
-    color: var(--brand-text);
-    font-size: 0.8rem;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-  }
-  .gates {
     margin: 0;
-    padding: 0;
-    list-style: none;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--card);
+    font-size: 0.95rem;
+    text-align: left;
   }
-  .gates li {
+  .shot {
+    display: grid;
+    gap: 4px;
+    min-width: 220px;
+    border-color: var(--ok);
+  }
+  .shot span {
     display: flex;
     justify-content: space-between;
     gap: 16px;
-    padding: 12px 16px;
-    border-bottom: 1px solid var(--border);
-    font-size: 0.95rem;
   }
-  .branch {
-    margin: 0;
-    padding: 12px 16px;
+  .shot .total {
+    padding-top: 4px;
+    border-top: 1px solid var(--border);
+    font-weight: 700;
+  }
+  .shot span:not(.total) b {
+    font-weight: 400;
+  }
+  .flow {
+    display: grid;
+    grid-template-columns: 1fr 40px 1fr 40px 1fr;
+    gap: 8px;
+    align-items: center;
+    margin-top: 24px;
+  }
+  .flow-col {
+    display: grid;
+    gap: 12px;
+  }
+  .box {
+    display: grid;
+    gap: 4px;
+    justify-items: start;
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--card);
+  }
+  .box :global(.icon) {
+    color: var(--brand-text);
+  }
+  .box span {
     color: var(--muted);
-    font-size: 0.9rem;
+    font-size: 0.92rem;
   }
-  .compare-scroll {
-    margin: 8px 0 16px;
+  .box.main {
+    border: 2px solid var(--brand);
+  }
+  .arrow {
+    height: 2px;
+    margin-right: 7px;
+    background: var(--brand);
+    position: relative;
+  }
+  .arrow::after {
+    content: '';
+    position: absolute;
+    right: -7px;
+    top: -4px;
+    border: 5px solid transparent;
+    border-left: 7px solid var(--brand);
+    border-right: 0;
+  }
+  .after {
+    margin: 24px 0 0;
+  }
+  .limits {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+  }
+  .limits :global(.icon) {
+    margin-top: 3px;
+    color: var(--ok);
+  }
+  .more summary {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    cursor: pointer;
+    color: var(--brand-text);
+    font-weight: 600;
+  }
+  .more summary::before {
+    content: '+';
+    width: 1.2em;
+  }
+  .more[open] summary::before {
+    content: '−';
+  }
+  .more .note {
+    margin-top: 16px;
   }
   .compare {
     width: 100%;
@@ -529,6 +518,12 @@ go build ./cmd/dd-worker</code></pre>
   .compare thead .dd-col {
     color: var(--brand-text);
     background: color-mix(in srgb, var(--brand) 14%, var(--card));
+  }
+  @media (max-width: 640px) {
+    /* The phone menu stays open after a tap; keep the heading below it. */
+    #compare {
+      scroll-margin-top: 112px;
+    }
   }
   @media (max-width: 760px) {
     .compare thead {
@@ -585,232 +580,48 @@ go build ./cmd/dd-worker</code></pre>
       padding-bottom: 16px;
     }
   }
-  .code {
-    max-width: 44rem;
-    padding: 16px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    background: var(--code-bg);
-    overflow-x: auto;
-    white-space: pre;
-    overflow-wrap: normal;
-  }
-  .email {
-    font-size: 1rem;
-    font-weight: 600;
-  }
-  .email a,
-  .tap {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-  }
-  .window {
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    background: var(--card);
-    box-shadow: 0 18px 40px -24px rgb(10 40 30 / 0.35);
-    overflow: hidden;
-  }
-  .window-bar {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    padding: 9px 12px;
-    border-bottom: 1px solid var(--border);
-    background: var(--bg-soft);
-    color: var(--muted);
-    font-size: 0.78rem;
-  }
-  .window-bar i {
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    background: var(--border);
-  }
-  .window-bar span {
-    margin-left: 8px;
-  }
   .cta {
     padding: 48px 24px;
     border-radius: 18px;
     background: var(--bg-soft);
     text-align: center;
   }
-  .cta p {
+  .cta > p {
     color: var(--muted);
   }
-  .cta .email {
-    margin-top: 16px;
-    font-size: 1rem;
-  }
-  .values,
-  .cases,
-  .parts {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 20px;
-  }
-  .parts {
-    grid-template-columns: repeat(4, 1fr);
-  }
-  @media (max-width: 960px) {
-    .parts {
-      grid-template-columns: repeat(2, 1fr);
-    }
-  }
-  @media (max-width: 760px) {
-    .values,
-    .cases,
-    .parts {
-      grid-template-columns: 1fr;
-    }
-  }
-  .value,
-  .case,
-  .part {
-    padding: 20px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    background: var(--card);
-  }
-  .value p,
-  .case p,
-  .part p {
-    margin: 0;
-    color: var(--muted);
-  }
-  .mini {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    min-height: 132px;
-    margin-bottom: 16px;
-    padding: 14px;
-    border-radius: 10px;
-    background: var(--bg-soft);
-  }
-  .mini-col {
-    display: grid;
-    gap: 6px;
-  }
-  .chip {
+  .tap {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 5px 10px;
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    background: var(--card);
-    font-size: 0.82rem;
-    white-space: nowrap;
-  }
-  .chip.strong {
-    font-weight: 700;
-  }
-  .arrow {
-    flex: 1;
-    min-width: 18px;
-    height: 2px;
-    background: var(--brand);
-    position: relative;
-  }
-  .arrow::after {
-    content: '';
-    position: absolute;
-    right: -1px;
-    top: -4px;
-    border: 5px solid transparent;
-    border-left: 7px solid var(--brand);
-    border-right: 0;
-  }
-  .example-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
-    gap: 40px;
-    align-items: center;
+    min-height: 44px;
   }
   @media (max-width: 860px) {
     .example-grid {
       grid-template-columns: 1fr;
-      gap: 20px;
+      gap: 28px;
     }
-  }
-  .example-art {
-    margin: 0;
-  }
-  .example-art .illustrative {
-    display: block;
-    margin-top: 10px;
-    text-align: center;
-    text-transform: none;
-    letter-spacing: 0;
-    font-weight: 400;
-  }
-  .walk {
-    display: grid;
-    gap: 14px;
-    margin: 20px 0 0;
-    padding: 0;
-    list-style: none;
-  }
-  .walk li,
-  .gh-points li {
-    display: flex;
-    gap: 12px;
-    align-items: flex-start;
-  }
-  .walk-icon,
-  .case-icon {
-    display: inline-flex;
-    flex: none;
-    padding: 8px;
-    border-radius: 10px;
-    color: var(--brand-text);
-    background: color-mix(in srgb, var(--brand) 12%, transparent);
-  }
-  .case-icon {
-    margin-bottom: 12px;
-  }
-  .limits {
-    display: flex;
-    gap: 8px;
-    align-items: center;
-    margin: 20px 0 0;
-    color: var(--muted);
-    font-size: 0.95rem;
-  }
-  .gh-points {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 20px;
-    margin: 0 0 20px;
-    padding: 0;
-    list-style: none;
-  }
-  .gh-points :global(.icon) {
-    margin-top: 2px;
-    color: var(--brand-text);
-  }
-  @media (max-width: 760px) {
-    .gh-points {
+    .limits {
       grid-template-columns: 1fr;
     }
   }
-  .more summary {
-    cursor: pointer;
-    color: var(--brand-text);
-    font-weight: 600;
-  }
-  .more[open] summary {
-    margin-bottom: 12px;
-  }
-  .start-steps {
-    max-width: 36rem;
-    margin: 0 auto 20px;
-    padding-left: 1.2em;
-    color: var(--muted);
-    text-align: left;
+  @media (max-width: 760px) {
+    .cards,
+    .flow {
+      grid-template-columns: 1fr;
+    }
+    .flow .arrow {
+      width: 2px;
+      height: 24px;
+      margin: 0 auto 7px;
+    }
+    .flow .arrow::after {
+      top: auto;
+      right: auto;
+      bottom: -7px;
+      left: -4px;
+      border: 5px solid transparent;
+      border-top: 7px solid var(--brand);
+      border-bottom: 0;
+    }
   }
   /* Semantic colours: ok = passed or done well, info = reported or neutral
      facts, warn = in progress, danger = failed, blocked or high severity.
@@ -828,31 +639,12 @@ go build ./cmd/dd-worker</code></pre>
     --tone: var(--danger);
   }
   .status {
-    flex: none;
-    align-self: flex-start;
+    display: inline-block;
     padding: 1px 9px;
     border-radius: 999px;
     color: var(--tone);
     background: color-mix(in srgb, var(--tone) 14%, transparent);
     font-size: 0.8rem;
     font-weight: 700;
-  }
-  .chip.ok,
-  .chip.info,
-  .chip.warn,
-  .walk-icon.ok,
-  .walk-icon.info,
-  .walk-icon.warn,
-  .case-icon.ok,
-  .case-icon.info,
-  .case-icon.warn {
-    border-color: color-mix(in srgb, var(--tone) 35%, transparent);
-    color: var(--tone);
-    background: color-mix(in srgb, var(--tone) 14%, var(--card));
-  }
-  .chip.strong.ok,
-  .chip.strong.info,
-  .chip.strong.warn {
-    border-color: var(--tone);
   }
 </style>

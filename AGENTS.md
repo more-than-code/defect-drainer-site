@@ -5,6 +5,8 @@ The static landing site for defectdrainer.com. Read `README.md` first.
 - Every claim on the page must match what Defect Drainer does today on the
   control plane's `dev` branch. Check the code before writing a claim; mark
   planned work as planned, or leave it out.
+- Page changes follow the `more-than-code/landing-page` skill. It comes from the
+  project's skill list in SKF Cloud, not from `skill-forge.json`: don't declare it here.
 - Gated wording (worker, GitHub App, open source) stays behind its build
   flag. `pnpm test` enforces it.
 - No client JavaScript, no third-party URLs, no real customer, project or

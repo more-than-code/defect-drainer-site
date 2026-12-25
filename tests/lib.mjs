@@ -78,7 +78,7 @@ export function files(dir) {
       const path = join(d, entry.name);
       if (entry.isDirectory()) walk(path);
       else {
-        const binary = /\.(png|jpe?g|webp|gif|ico)$/i.test(entry.name);
+        const binary = /\.(png|jpe?g|webp|gif|ico|mp4)$/i.test(entry.name);
         list.push({ rel: relative(dir, path), path, text: binary ? '' : readFileSync(path, 'utf8') });
       }
     }
