@@ -357,6 +357,18 @@ describe('page structure', () => {
     }
   });
 
+  // site-check fails on a link to a missing section, not on a section the navigation leaves out.
+  test("the Docs navigation lists the page's sections, in order and in the headings' words", () => {
+    const html = readFileSync(join(outputs.on, 'docs.html'), 'utf8');
+    const nav = html.match(/<nav\b[^>]*data-site-docs-nav[\s\S]*?<\/nav>/)?.[0] ?? '';
+    const lists = [...nav.matchAll(/<ul class="sections[\s\S]*?<\/ul>/g)].map(([list]) =>
+      [...list.matchAll(/<a href="#([a-z-]+)"[^>]*>([^<]+)</g)].map((m) => `${m[1]} ${m[2]}`),
+    );
+    const want = [...html.matchAll(/<h2 id="([a-z-]+)"[^>]*>([^<]+)</g)].map((m) => `${m[1]} ${m[2]}`);
+    assert.ok(want.length > 0);
+    assert.deepEqual(lists, [want, want]); // the bar on a computer, and "On this page" on a phone
+  });
+
   test('Docs and llms.txt give the same MCP address, prompt and intake address', () => {
     const docs = visibleText(readFileSync(join(outputs.off, 'docs.html'), 'utf8'));
     const llms = readFileSync(join(outputs.off, 'llms.txt'), 'utf8');

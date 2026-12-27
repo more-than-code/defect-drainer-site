@@ -60,6 +60,9 @@ frame", is the guide). Only the look and the words are ours: the `--site-*` valu
 `src/routes/+layout.svelte`, the header record below, and `src/lib/site.js`. `frame` in
 `site-check.config.mjs` says what every page must show. Fix or extend a part in the kit, never here.
 
+`/docs` puts the kit's `DocsNav` beside its sections: the list is `SECTIONS` in
+`src/routes/docs/+page.svelte`. It is for docs and guide pages, not Privacy and Terms.
+
 The footer lists our sister products (`src/lib/family.js`), the one place on the site that names
 them; the forbidden-names guard allows them nowhere else.
 

@@ -81,6 +81,7 @@
   :global(html) {
     -webkit-text-size-adjust: 100%;
     scroll-behavior: smooth;
+    scroll-padding-top: 32px;
   }
   /* The header stays at the top on small screens only. */
   @media (max-width: 640px) {
