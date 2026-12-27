@@ -214,7 +214,7 @@ packages:
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
 
   '@more-than-code/product-kit-site-check@https://github.com/more-than-code/product-kit/releases/download/site-check/v0.3.0/more-than-code-product-kit-site-check-0.3.0.tgz':
-    resolution: {tarball: https://github.com/more-than-code/product-kit/releases/download/site-check/v0.3.0/more-than-code-product-kit-site-check-0.3.0.tgz}
+    resolution: {integrity: sha512-332Raj2LJjSsRg6rRJkY0gvAYtjgZtnsoxIN7qOfrtVX8/qW2HfqdkKFBmAzVuPcGIsIAl6uIrKb1n+nEgwGsw==, tarball: https://github.com/more-than-code/product-kit/releases/download/site-check/v0.3.0/more-than-code-product-kit-site-check-0.3.0.tgz}
     version: 0.3.0
     engines: {node: '>=22'}
     hasBin: true
