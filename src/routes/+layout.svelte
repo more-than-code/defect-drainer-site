@@ -101,7 +101,7 @@
     --site-footer-bg: var(--bg-soft);
     /* The free part of the video's cover, above its words. */
     --site-play-place: start;
-    --site-play-margin: 11% 0 0 5.8%;
+    --site-play-margin: 8% 0 0 5.8%;
     margin: 0;
     background: var(--bg);
     color: var(--text);

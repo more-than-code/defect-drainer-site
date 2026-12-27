@@ -10,8 +10,10 @@ The static landing site for defectdrainer.com. Read `README.md` first.
 - Gated wording (worker, GitHub App, open source) stays behind its build
   flag. `pnpm test` enforces it.
 - No client JavaScript and no third-party URLs, except the GoatCounter visit
-  counter that Product Kit's `site-check count` adds (README, Visit counting);
-  no real customer, project or infrastructure names (`tests/guards.test.mjs`).
+  counter that Product Kit's `site-check count` adds (README, Visit counting)
+  and links to addresses in `site-check.config.mjs`; no real customer, project
+  or infrastructure names, except the sister products in the footer
+  (`src/lib/family.js`, `tests/guards.test.mjs`).
 - Work on a branch and open a PR into `main`. Merging into `main` publishes
   the site, so a merge needs Joe's OK.
 - Gates before you push: `pnpm check && pnpm build && pnpm test`.
