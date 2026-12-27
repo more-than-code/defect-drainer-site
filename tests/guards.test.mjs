@@ -174,9 +174,9 @@ describe('wording', () => {
   });
 });
 
-// Product Kit's check: no script but the visit counter, no address outside site-check.config.mjs, no
-// dead link, link previews, the shared header, footer and video, the home page's sections, sitemap and
-// robots.txt, on the pages as Pages serves them.
+// Product Kit's check: no script but the visit counter and the Docs navigation's, no address outside
+// site-check.config.mjs, no dead link, link previews, the shared header, footer and video, the home page's
+// sections, sitemap and robots.txt, on the pages as Pages serves them.
 describe('site-check', () => {
   test('every build variant passes', () => {
     // `build/` was made with this environment's flags, the others with their own.

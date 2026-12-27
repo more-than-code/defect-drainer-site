@@ -9,7 +9,8 @@ The static landing site for defectdrainer.com. Read `README.md` first.
   project's skill list in SKF Cloud, not from `skill-forge.json`: don't declare it here.
 - Gated wording (worker, GitHub App, open source) stays behind its build
   flag. `pnpm test` enforces it.
-- No client JavaScript and no third-party URLs, except the GoatCounter visit
+- No client JavaScript and no third-party URLs, except Product Kit's
+  `/docs-nav.js` on `/docs` (README, Shared frame), the GoatCounter visit
   counter that Product Kit's `site-check count` adds (README, Visit counting)
   and links to addresses in `site-check.config.mjs`; no real customer, project
   or infrastructure names, except the sister products in the footer

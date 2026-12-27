@@ -15,6 +15,8 @@ export const settingsFor = (flags) => ({
   origin: 'https://defectdrainer.com',
   // Visits are counted at defectdrainer.goatcounter.com. src/content/privacy.html describes it.
   goatcounter: 'defectdrainer',
+  // The site's one script of its own, for the Docs navigation (README.md, Shared frame).
+  scripts: [{ tag: '<script src="/docs-nav.js" defer=""></script>', pages: ['docs.html'] }],
   // Everything else outside the site is a third-party URL.
   urls: [
     'https://console.defectdrainer.com',
