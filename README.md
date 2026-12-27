@@ -75,6 +75,7 @@ them; the forbidden-names guard allows them nowhere else.
 | Product name (brand) | Defect Drainer |
 | Short name | none |
 | Page links, in order | Compare (`/#compare`), Docs (`/docs`) |
+| Link icons | Product Kit's `compare` and `docs`, beside the words from 800 px and in Menu. Sign in has none |
 | GitHub | the worker repo, behind `OSS_RELEASE` |
 | Sign in | `https://console.defectdrainer.com/signin` |
 | Exceptions | GitHub links to the worker, because the main product repo is private; the entry stays out until the worker's first full release, when `OSS_RELEASE` is turned on (Joe's OK, 2026-12-23) |

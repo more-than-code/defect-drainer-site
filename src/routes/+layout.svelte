@@ -6,9 +6,10 @@
   let { data, children } = $props();
 
   // Header record: README.md. Page links in ranking order.
+  /** @type {import('@more-than-code/product-kit-site').SiteHeaderLink[]} */
   const LINKS = [
-    { href: '/#compare', label: 'Compare' },
-    { href: '/docs', label: 'Docs' },
+    { href: '/#compare', label: 'Compare', icon: 'compare' },
+    { href: '/docs', label: 'Docs', icon: 'docs' },
   ];
 </script>
 
