@@ -36,7 +36,7 @@
 <SiteHead site={IDENTITY} title={DOCS_TITLE} description={DOCS_DESCRIPTION} path="/docs" />
 
 <article class="wrap docs">
-  <DocsNav sections={SECTIONS}>
+  <DocsNav sections={SECTIONS} script="/docs-nav.js">
     <h1>Docs</h1>
     <p class="lede">The basics: set up a project, connect your agent, send reports from your app, and what a fix must show.</p>
 

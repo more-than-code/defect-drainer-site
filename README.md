@@ -3,9 +3,9 @@
 Static landing site. Spec: `docs/hosting-and-landing.md` §4.4 in the control-plane repo
 (this site lived in its `site/` folder until 2026-11-27). SvelteKit 2 with
 `adapter-static`, `prerender = true` and `csr = false`: the output in `build/` is
-plain HTML and CSS with no client JavaScript of our own. `site-check prune` (Guards, below) deletes the
-client bundles SvelteKit still emits (they would carry gated wording), and `site-check count` adds the
-one script the pages load, the visit counter (Visit counting, below). There is
+plain HTML and CSS, plus one small script of our own on `/docs` (Shared frame, below). `site-check prune`
+(Guards, below) deletes the client bundles SvelteKit still emits (they would carry gated wording), and
+`site-check count` adds the visit counter's script to every page (Visit counting, below). There is
 no `_redirects`: the apex serves only the site, and the console lives on
 `console.defectdrainer.com`, reached by the Sign in button (spec H9 as amended
 2026-11-19).
@@ -61,7 +61,9 @@ frame", is the guide). Only the look and the words are ours: the `--site-*` valu
 `site-check.config.mjs` says what every page must show. Fix or extend a part in the kit, never here.
 
 `/docs` puts the kit's `DocsNav` beside its sections: the list is `SECTIONS` in
-`src/routes/docs/+page.svelte`. It is for docs and guide pages, not Privacy and Terms.
+`src/routes/docs/+page.svelte`. It is for docs and guide pages, not Privacy and Terms. The kit's
+script, served as `/docs-nav.js`, marks the section being read. It sends and stores nothing, and the
+navigation works without it. A new docs page goes in `scripts` in `site-check.config.mjs`.
 
 The footer lists our sister products (`src/lib/family.js`), the one place on the site that names
 them; the forbidden-names guard allows them nowhere else.
@@ -110,7 +112,7 @@ forbidden-names list, "open source" only about the worker, no `®`, gated wordin
 `_redirects` in any build, the legal-page rules, the sister products in the footer, the video, and
 no setup detail on the primary page.
 
-It also runs Product Kit's `site-check` on every variant: no script but the visit counter, no address outside
+It also runs Product Kit's `site-check` on every variant: no script but the visit counter and `/docs-nav.js`, no address outside
 `site-check.config.mjs`, no link to a page or section that is not built, 404 page addresses
 that work at any depth, link-preview tags on every page, the shared header, footer and
 video, the home page's section order, and a sitemap and `robots.txt` that
