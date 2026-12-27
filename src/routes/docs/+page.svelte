@@ -8,6 +8,7 @@
     AGENT_PROMPT,
     DOCS_DESCRIPTION,
     DOCS_TITLE,
+    IDENTITY,
     INTAKE_URL,
     MCP_URL,
     SIGN_IN_URL,
@@ -15,14 +16,14 @@
     WORKER_NOTE_PRE_RELEASE,
     WORKER_REPO_URL,
   } from '$lib/site.js';
-  import Head from '$lib/components/Head.svelte';
+  import { SiteHead } from '@more-than-code/product-kit-site';
   import LoopRing from '$lib/components/LoopRing.svelte';
 
   let { data } = $props();
   const f = $derived(data.flags);
 </script>
 
-<Head title={DOCS_TITLE} description={DOCS_DESCRIPTION} />
+<SiteHead site={IDENTITY} title={DOCS_TITLE} description={DOCS_DESCRIPTION} path="/docs" />
 
 <article class="wrap docs">
   <h1>Docs</h1>
