@@ -39,7 +39,8 @@ the build. A gated claim is absent from the HTML and `llms.txt` while its flag i
 
 The primary page (`/`) says what a team gets. Setup, connections and how the
 parts work live on `/docs` (Joe, 2026-12-23). One row per section of `/` after
-the hero, in page order; `pnpm test` compares the built page with this table.
+the hero, in page order; `pnpm test` compares the built page with this table, through
+`sections` in `site-check.config.mjs`.
 
 | Section id | Question it answers | Rank | Weight |
 |---|---|---|---|
@@ -50,6 +51,17 @@ the hero, in page order; `pnpm test` compares the built page with this table.
 | `safety` | What stays under our control? | 4 | plain |
 | `compare` | How does it differ from what we use? | 5 | short text, table behind an expander |
 | `start` | How do we begin? | 6 | closing band |
+
+## Shared frame
+
+The header, footer, head tags, video player and Updated date come from Product Kit's `site`
+package (`@more-than-code/product-kit-site`, pinned in `package.json`; its README, "Landing page
+frame", is the guide). Only the look and the words are ours: the `--site-*` values on `body` in
+`src/routes/+layout.svelte`, the header record below, and `src/lib/site.js`. `frame` in
+`site-check.config.mjs` says what every page must show. Fix or extend a part in the kit, never here.
+
+The footer lists our sister products (`src/lib/family.js`), the one place on the site that names
+them; the forbidden-names guard allows them nowhere else.
 
 ## Header record
 
@@ -92,12 +104,13 @@ build (`CF_PAGES_BRANCH=main`) and `LAUNCH=1` fail while any is left
 `tests/guards.test.mjs` builds three variants into `.test-out/` (all flags off,
 gates on, launch with placeholder legal fixtures) and checks every file: the
 forbidden-names list, "open source" only about the worker, no `®`, gated wording, no
-`_redirects` in any build, the legal-page rules, the section order, the header, and
+`_redirects` in any build, the legal-page rules, the sister products in the footer, the video, and
 no setup detail on the primary page.
 
 It also runs Product Kit's `site-check` on every variant: no script but the visit counter, no address outside
 `site-check.config.mjs`, no link to a page or section that is not built, 404 page addresses
-that work at any depth, link-preview tags on every page, and a sitemap and `robots.txt` that
+that work at any depth, link-preview tags on every page, the shared header, footer and
+video, the home page's section order, and a sitemap and `robots.txt` that
 match the pages. `pnpm exec site-check` runs it alone on `build/`. It is installed from the
 kit's release; fix or extend it in the kit, never here.
 
@@ -142,7 +155,8 @@ comment.
 ## Pitch video
 
 `static/video/pitch-2.mp4` (60 s, 1920×1080, H.264 with sound), its cover and its captions
-are shown by `src/lib/components/PitchVideo.svelte` right under the hero. The film is
+are shown by the kit's `PitchVideo` right under the hero: the cover is the page's, and the film
+plays from `/video/player` (`src/routes/video/player/+server.js`) once a visitor asks. The film is
 rendered outside this repo. When its words change, replace the files and the text under the
 player: a guard checks that the captions and that text say the same.
 
@@ -152,15 +166,14 @@ player: a guard checks that the captions and that text say the same.
   the picture and the sound are the approved film's:
   `ffmpeg -i film.mp4 -filter_complex "[0:v]trim=start_frame=36,setpts=PTS-STARTPTS,tpad=start=36:start_mode=clone[v]" -map "[v]" -map 0:a -c:a copy -c:v libx264 -preset slow -crf 16 -tune animation -pix_fmt yuv420p -movflags +faststart static/video/pitch-2.mp4`
 - The cover, `pitch-result.jpg`, is the film's frame at 39.3 s (the result, with its
-  "Illustrative interface" label), with the card moved 110 px right to leave the centre
-  free for the play button.
-- The large play button is CSS over the player (`play.svg`), never part of the cover: a tap on
-  a touch screen doesn't play the video, and Safari and Firefox draw their own. After a change,
-  try a mouse click and a touch tap.
+  "Illustrative interface" label), with the card moved 110 px right.
+- The play button is the kit's, never part of the cover. `--site-play-place` and
+  `--site-play-margin` put it on the free space above the cover's words. After a change, try a
+  mouse click and a touch tap.
 
 ## Updated date
 
 The footer's date and the sitemap's `lastmod` are the last commit that changed `src/routes`,
-`src/lib`, `src/content` or `static` (`src/lib/updated.js`), never the build time. Cloudflare
+`src/lib`, `src/content` or `static` (`src/lib/updated.js`, read by the kit's `siteUpdated`), never the build time. Cloudflare
 Pages clones one commit, so the build fetches the rest of the public history first, and fails
 if it can't.
