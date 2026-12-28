@@ -1,10 +1,17 @@
 <script>
-  import Head from '$lib/components/Head.svelte';
+  import { SiteHead } from '@more-than-code/product-kit-site';
+  import { page } from '$app/state';
+  import { IDENTITY } from '$lib/site.js';
 
   let { data } = $props();
 </script>
 
-<Head title="{data.title} · Defect Drainer" description="{data.title} of Defect Drainer." />
+<SiteHead
+  site={IDENTITY}
+  title="{data.title} · Defect Drainer"
+  description="{data.title} of Defect Drainer."
+  path={page.url.pathname}
+/>
 
 <article class="wrap legal">
   <!-- Approved legal text, committed by hand to src/content/; never user input. -->

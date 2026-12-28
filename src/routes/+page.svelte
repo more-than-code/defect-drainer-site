@@ -2,10 +2,15 @@
   // The primary page: what a team gets. Setup, protocol and how-it-is-built
   // detail lives on /docs. Section order and weight: README.md, "Section
   // ranking". Claims and their sources: README.md, "Claims ledger".
-  import { DESCRIPTION, SUPPORT_EMAIL, TITLE } from '$lib/site.js';
-  import Head from '$lib/components/Head.svelte';
+  import { PitchVideo, SiteHead } from '@more-than-code/product-kit-site';
+  import { DESCRIPTION, IDENTITY, SUPPORT_EMAIL, TITLE, VIDEO } from '$lib/site.js';
   import Icon from '$lib/components/Icon.svelte';
-  import PitchVideo from '$lib/components/PitchVideo.svelte';
+
+  // The voiceover, word for word (static/video/pitch.vtt), so the message is
+  // there without playing the video.
+  const videoWords = [
+    "Your agent says the bug is fixed. Is it? So you open the app and check it yourself. Then you do it again for the next one. Two agents pick up the same bug. A tester's report gets lost in a chat. The more agents you run, the more there is to check. With Defect Drainer, an agent can't just say it's fixed. It shows you the result, or tells you why there's nothing to see. The testers you invite report to one list, with no repository access. And each bug has one agent on it at a time. Agents say it's fixed. Defect Drainer makes them show you.",
+  ];
 
   const values = [
     {
@@ -63,7 +68,7 @@
   ];
 </script>
 
-<Head title={TITLE} description={DESCRIPTION} />
+<SiteHead site={IDENTITY} title={TITLE} description={DESCRIPTION} path="/" />
 
 <section class="hero">
   <div class="wrap">
@@ -79,7 +84,18 @@
   </div>
 </section>
 
-<PitchVideo />
+<section class="pitch" aria-labelledby="video">
+  <div class="wrap">
+    <h2 id="video">Watch the video <span>1 minute, with sound</span></h2>
+    <PitchVideo
+      {...VIDEO}
+      length="1:00"
+      labels={{ watch: 'Play' }}
+      words={videoWords}
+      note="Illustrative interface: the shop, bugs and names are made up."
+    />
+  </div>
+</section>
 
 <section class="band" aria-labelledby="value">
   <div class="wrap">
@@ -255,6 +271,24 @@
     overflow: hidden;
     clip: rect(0 0 0 0);
     white-space: nowrap;
+  }
+  .pitch {
+    padding: 0 0 56px;
+  }
+  /* Narrow enough that the play button is on the first screen of a laptop. */
+  .pitch .wrap {
+    max-width: 912px;
+  }
+  .pitch h2 {
+    margin: 0 0 16px;
+    font-size: 1.25rem;
+    line-height: 1.3;
+  }
+  .pitch h2 span {
+    margin-left: 8px;
+    color: var(--muted);
+    font-size: 0.95rem;
+    font-weight: 400;
   }
   .hero {
     padding: 40px 0 20px;

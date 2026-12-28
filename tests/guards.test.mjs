@@ -11,32 +11,37 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { before, describe, test } from 'node:test';
 import { checkSite } from '@more-than-code/product-kit-site-check';
-import settings from '../site-check.config.mjs';
+import settings, { settingsFor } from '../site-check.config.mjs';
+import { readFlags } from '../src/lib/flags.js';
+import { FAMILY } from '../src/lib/family.js';
 import { BUILD, SITE, buildFails, buildVariant, files } from './lib.mjs';
 
 // Real customer, app, project and infra names that must never appear in the
 // site: in file contents, file names or SVG text. Joe approved this list on
 // 2026-11-18 ("Approve as proposed"). Matched case-insensitively as words.
+// The one place that names sister products is the footer's family list
+// (src/lib/family.js), which its own test checks.
 const FORBIDDEN_NAMES = ['Tutored', 'ttd', 'Deploybot', 'Skill Forge', 'skill-forge', 'pi1', 'pi4'];
-
-const WORKER_REPO = 'https://github.com/more-than-code/defect-drainer-worker';
 
 // Wording each gate controls. Absent from every file while its flag is off.
 const GATED = {
   WORKER_LIVE: [/on your (own )?worker/i, /Add a worker/],
   GITHUB_LIVE: [/connect GitHub\b/i, /GitHub App/],
-  OSS_RELEASE: [/open[\s-]*source/i, /Apache-2\.0/, /github\.com\/more-than-code/],
+  OSS_RELEASE: [/open[\s-]*source/i, /Apache-2\.0/, /github\.com\/more-than-code\/defect-drainer-worker/],
 };
 
 /** @type {Record<string, string>} */
 const outputs = {};
 
+/** What the `on` and `launch` variants turn on. */
+const ALL_LIVE = { WORKER_LIVE: '1', GITHUB_LIVE: '1', OSS_RELEASE: '1' };
+
 before(() => {
   outputs.off = buildVariant('off', {});
-  outputs.on = buildVariant('on', { WORKER_LIVE: '1', GITHUB_LIVE: '1', OSS_RELEASE: '1' });
+  outputs.on = buildVariant('on', ALL_LIVE);
   outputs.launch = buildVariant(
     'launch',
-    { WORKER_LIVE: '1', GITHUB_LIVE: '1', OSS_RELEASE: '1', LAUNCH: '1' },
+    { ...ALL_LIVE, LAUNCH: '1' },
     { legal: 'fixtures' },
   );
   outputs.legal = buildVariant('legal', {}, { legal: 'repo' });
@@ -65,6 +70,17 @@ function visibleText(html) {
     .replace(/&amp;/g, '&');
 }
 
+/** The footer's sister products, or '' when a page has none. @param {string} html */
+function familyBlock(html) {
+  return html.match(/<div class="family\b[\s\S]*?<\/div>/)?.[0] ?? '';
+}
+
+/** A file's text without the family list. @param {{ rel: string, text: string }} f */
+function withoutFamily({ rel, text }) {
+  if (rel === 'src/lib/family.js') return '';
+  return rel.endsWith('.html') ? text.replace(familyBlock(text), '') : text;
+}
+
 describe('forbidden names', () => {
   const patterns = FORBIDDEN_NAMES.map(
     (name) => new RegExp(`(^|[^a-z0-9])${name.replace(/[-\s]/g, '[-\\s_]?')}($|[^a-z0-9])`, 'i'),
@@ -74,10 +90,23 @@ describe('forbidden names', () => {
     for (const f of [...builtFiles(), ...sourceFiles()]) {
       for (const [i, re] of patterns.entries()) {
         if (re.test(f.rel)) hits.push(`${f.variant}: file name ${f.rel} matches ${FORBIDDEN_NAMES[i]}`);
-        if (re.test(f.text)) hits.push(`${f.variant}: ${f.rel} contains ${FORBIDDEN_NAMES[i]}`);
+        if (re.test(withoutFamily(f))) hits.push(`${f.variant}: ${f.rel} contains ${FORBIDDEN_NAMES[i]}`);
       }
     }
     assert.deepEqual(hits, []);
+  });
+
+  test('every footer lists the two sister products and nothing else', () => {
+    assert.deepEqual(FAMILY.map(({ name }) => name), ['Deploybot', 'Skill Forge']);
+    const want = FAMILY.map(({ name, href, line }) => `${href} ${name} ${line}`);
+    for (const { name, html } of pages(outputs.legal)) {
+      if (name === 'video/player.html') continue;
+      const items = [...familyBlock(html).matchAll(/<li\b[\s\S]*?<\/li>/g)].map(([li]) => {
+        const text = visibleText(li).replace(/\s+/g, ' ').trim();
+        return `${li.match(/href="([^"]+)"/)?.[1]} ${text}`;
+      });
+      assert.deepEqual(items, want, name);
+    }
   });
 });
 
@@ -145,13 +174,18 @@ describe('wording', () => {
   });
 });
 
-// Product Kit's check: no script but the visit counter, no address outside site-check.config.mjs, no
-// dead link, link previews, sitemap and robots.txt, on the pages as Pages serves them.
+// Product Kit's check: no script but the visit counter and the Docs navigation's, no address outside
+// site-check.config.mjs, no dead link, link previews, the shared header, footer and video, the home page's
+// sections, sitemap and robots.txt, on the pages as Pages serves them.
 describe('site-check', () => {
   test('every build variant passes', () => {
-    const problems = Object.entries(outputs).flatMap(([variant, dir]) =>
-      checkSite(dir, settings).problems.map((problem) => `${variant}: ${problem}`),
-    );
+    // `build/` was made with this environment's flags, the others with their own.
+    const live = settingsFor(readFlags(ALL_LIVE));
+    const off = settingsFor(readFlags({}));
+    const problems = Object.entries(outputs).flatMap(([variant, dir]) => {
+      const own = variant === 'build' ? settings : ['on', 'launch'].includes(variant) ? live : off;
+      return checkSite(dir, own).problems.map((problem) => `${variant}: ${problem}`);
+    });
     assert.deepEqual(problems, []);
   });
 });
@@ -238,9 +272,14 @@ describe('launch', () => {
 describe('pitch video', () => {
   test('the visitor starts it, its files are built, and the page says what it says', () => {
     const html = readFileSync(join(outputs.off, 'index.html'), 'utf8');
-    const video = html.match(/<video\b[\s\S]*?<\/video>/)?.[0] ?? '';
+    const block = html.slice(html.indexOf('data-site-video'), html.indexOf('id="value"'));
+    // The film is on a page of its own, in a frame that is closed until the visitor opens it.
+    assert.match(block, /<details class="player\b(?![^>]*\bopen\b)[^>]*>[\s\S]*?<iframe src="\/video\/player"/);
+    const player = readFileSync(join(outputs.off, 'video/player.html'), 'utf8');
+    const video = player.match(/<video\b[\s\S]*?<\/video>/)?.[0] ?? '';
     assert.match(video, /<video\b[^>]*\bcontrols\b/);
-    assert.doesNotMatch(video, /\bautoplay\b/);
+    const cover = block.match(/<img src="([^"]+)"/)?.[1];
+    assert.equal(video.match(/poster="([^"]+)"/)?.[1], cover);
     const paths = [...video.matchAll(/(?:src|poster)="([^"]+)"/g)].map((m) => m[1]);
     assert.deepEqual(paths.sort(), ['/video/pitch-2.mp4', '/video/pitch-result.jpg', '/video/pitch.vtt']);
     for (const path of paths) assert.ok(existsSync(join(outputs.off, path)), path);
@@ -250,7 +289,7 @@ describe('pitch video', () => {
       .join(' ');
     // Compare words only: the captions punctuate for the voice's pauses.
     const words = (/** @type {string} */ s) => s.toLowerCase().replace(/[^a-z' ]/g, '').replace(/\s+/g, ' ').trim();
-    const transcript = visibleText(html.match(/<p id="pitch-text"[\s\S]*?<\/p>/)?.[0] ?? '');
+    const transcript = visibleText(block.match(/<div class="words\b[\s\S]*?<\/div>/)?.[0] ?? '');
     assert.equal(words(transcript.replace(/\s+/g, ' ')), words(spoken));
   });
 });
@@ -282,8 +321,8 @@ describe('Updated date', () => {
     assert.match(want, /^\d{4}-\d{2}-\d{2}$/);
     assert.ok(want <= new Date().toISOString().slice(0, 10), `${want} is in the future`);
     for (const { name, html } of pages(outputs.legal)) {
-      const footer = html.slice(html.indexOf('<footer'));
-      assert.deepEqual([...footer.matchAll(/Updated <time datetime="([^"]+)"/g)].map((m) => m[1]), [want], name);
+      if (name === 'video/player.html') continue;
+      assert.deepEqual([...html.matchAll(/<time datetime="([^"]+)" data-site-updated/g)].map((m) => m[1]), [want], name);
     }
     const sitemap = readFileSync(join(outputs.legal, 'sitemap.xml'), 'utf8');
     const dates = [...sitemap.matchAll(/<lastmod>([^<]+)<\/lastmod>/g)].map((m) => m[1]);
@@ -296,17 +335,19 @@ describe('page structure', () => {
   test('the hero has one picture, the video, before the value cards', () => {
     const html = readFileSync(join(outputs.off, 'index.html'), 'utf8');
     const top = html.slice(html.indexOf('<main'), html.indexOf('id="value"'));
-    assert.deepEqual([...top.matchAll(/<(video|iframe|figure|img|svg)\b/g)].map((m) => m[1]), ['video']);
+    assert.equal(top.split('data-site-video').length, 2);
+    const [hero, video] = top.split('data-site-video');
+    const pictures = (/** @type {string} */ part) => [...part.matchAll(/<(video|iframe|figure|img|svg)\b/g)].map((m) => m[1]);
+    assert.deepEqual(pictures(hero), []);
+    assert.deepEqual(pictures(video), ['img', 'svg', 'iframe']); // cover, play sign, film
   });
 
-  test("the home page's sections match README.md's section ranking table, in order", () => {
+  // site-check compares the built page with the settings; this keeps the settings and README.md the same.
+  test("site-check's section list is README.md's section ranking table", () => {
     const readme = readFileSync(join(SITE, 'README.md'), 'utf8');
     const table = readme.split('## Section ranking')[1].split('\n## ')[0];
     const want = [...table.matchAll(/^\| `([a-z-]+)` \|/gm)].map((m) => m[1]);
-    const html = readFileSync(join(outputs.off, 'index.html'), 'utf8');
-    const got = [...html.matchAll(/<section[^>]*aria-labelledby="([a-z-]+)"/g)].map((m) => m[1]);
-    assert.ok(want.length > 0);
-    assert.deepEqual(got, want);
+    assert.deepEqual(settings.frame?.sections, want);
   });
 
   test('no setup detail on the home page: no server address, command or API path', () => {
@@ -314,6 +355,18 @@ describe('page structure', () => {
       const html = readFileSync(join(dir, 'index.html'), 'utf8');
       assert.doesNotMatch(html, /mcp\.defectdrainer\.com|api\.defectdrainer\.com|claude mcp|<pre|<code/);
     }
+  });
+
+  // site-check fails on a link to a missing section, not on a section the navigation leaves out.
+  test("the Docs navigation lists the page's sections, in order and in the headings' words", () => {
+    const html = readFileSync(join(outputs.on, 'docs.html'), 'utf8');
+    const nav = html.match(/<nav\b[^>]*data-site-docs-nav[\s\S]*?<\/nav>/)?.[0] ?? '';
+    const lists = [...nav.matchAll(/<ul class="sections[\s\S]*?<\/ul>/g)].map(([list]) =>
+      [...list.matchAll(/<a href="#([a-z-]+)"[^>]*>([^<]+)</g)].map((m) => `${m[1]} ${m[2]}`),
+    );
+    const want = [...html.matchAll(/<h2 id="([a-z-]+)"[^>]*>([^<]+)</g)].map((m) => `${m[1]} ${m[2]}`);
+    assert.ok(want.length > 0);
+    assert.deepEqual(lists, [want, want]); // the bar on a computer, and "On this page" on a phone
   });
 
   test('Docs and llms.txt give the same MCP address, prompt and intake address', () => {
@@ -325,20 +378,4 @@ describe('page structure', () => {
     }
     assert.ok(docs.includes('Read https://defectdrainer.com/llms.txt and help me set up Defect Drainer.'));
   });
-
-  // Header record: README.md. GitHub is gated by OSS_RELEASE.
-  for (const [variant, github] of /** @type {const} */ ([['legal', false], ['launch', true]])) {
-    test(`the header on every page (${variant})`, () => {
-      const links = ['/#compare', '/docs', ...(github ? [WORKER_REPO] : [])];
-      const signIn = 'https://console.defectdrainer.com/signin';
-      for (const { name, html } of pages(outputs[variant])) {
-        const header = html.slice(html.indexOf('<header'), html.indexOf('</header>'));
-        const hrefs = [...header.matchAll(/<a\b[^>]*href="([^"]+)"/g)].map((m) => m[1]);
-        assert.deepEqual(hrefs, ['/', ...links, signIn, ...links], name);
-        assert.match(header, /<a class="brand[^>]*aria-label="Defect Drainer"/, name);
-        assert.equal([...header.matchAll(/class="button/g)].length, 1, name);
-        if (github) assert.equal([...header.matchAll(/aria-label="[^"]* on GitHub"[^>]*>[\s\S]*?<svg[^>]*aria-hidden="true"[\s\S]*?<\/svg\s*>\s*GitHub/g)].length, 2, name);
-      }
-    });
-  }
 });
