@@ -43,7 +43,7 @@
   const compare = [
     {
       topic: 'Who can report a bug?',
-      dd: 'Anyone you invite, with a Google sign-in. No GitHub account and no access to the repository.',
+      dd: 'Anyone you invite, with a Google or GitHub sign-in. A Google account is enough: no GitHub account and no access to the repository.',
       github: 'On a private repository, people who have access to that repository.',
       linear: 'Your workspace members. People without an account can send requests by Slack, email or web form, depending on your plan.',
     },

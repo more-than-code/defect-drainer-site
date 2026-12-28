@@ -24,7 +24,7 @@ export const DOCS_TITLE = 'Docs · Defect Drainer';
 export const DOCS_DESCRIPTION =
   'Set up Defect Drainer, connect your coding agent over MCP, file reports from your app, and see what a fix must show.';
 // Sign-up line in llms.txt (open sign-up, Joe 2026-11-28).
-export const START_NOTE = 'Sign in with Google and create your organisation.';
+export const START_NOTE = 'Sign in with Google or GitHub and create your organisation.';
 // Shown in Docs and llms.txt only while WORKER_LIVE=0.
 export const WORKER_NOTE_PRE_RELEASE =
   'Defect Drainer can also run the coding agent for you, on your own machine, through the Defect Drainer worker, which arrives with its first release.';
