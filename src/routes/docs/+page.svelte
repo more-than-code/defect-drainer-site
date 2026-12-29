@@ -43,12 +43,12 @@
     <section aria-labelledby="setup">
       <h2 id="setup">Set up a project</h2>
       <ol>
-        <li><a class="button secondary small" href={SIGN_IN_URL}>Sign in with Google or GitHub</a> and create your organisation.</li>
+        <li><a class="button secondary small" href={SIGN_IN_URL}>Sign in</a> with Google, GitHub or email, and create your organisation.</li>
         {#if f.GITHUB_LIVE}
           <li><strong>Connect GitHub.</strong> Install the Defect Drainer GitHub App on the repositories you want fixed. Only those.</li>
         {/if}
         <li><strong>Create a project</strong> for your product and add its repositories. One project can hold several.</li>
-        <li><strong>Invite people.</strong> Testers sign in with Google or GitHub. A Google account is enough: they need no GitHub account and no access to the repository.</li>
+        <li><strong>Invite people.</strong> Testers sign in with Google, GitHub or an email address and password. They need no GitHub account and no access to the repository.</li>
         <li><strong>Report a bug</strong> in the console, with a few plain words and a screenshot.</li>
       </ol>
     </section>
@@ -61,7 +61,7 @@
       <dl>
         <div><dt>Server URL</dt><dd><code class="pick">{MCP_URL}</code></dd></div>
         <div><dt>Transport</dt><dd>Streamable HTTP</dd></div>
-        <div><dt>Sign-in</dt><dd>OAuth. You sign in with Google or GitHub, then choose the organisations and projects the agent can reach.</dd></div>
+        <div><dt>Sign-in</dt><dd>OAuth. You sign in with Google, GitHub or email, then choose the organisations and projects the agent can reach.</dd></div>
       </dl>
       <p>In Claude Code, that is one command. Then run <code>/mcp</code> to sign in:</p>
       <pre class="paste"><code>claude mcp add --transport http defect-drainer {MCP_URL}</code></pre>
